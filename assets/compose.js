@@ -338,6 +338,12 @@
   $('#actWechat').addEventListener('click', function () {
     copyText(TA.value);
     toast('全文已复制。微信没打开的话，手动打开后粘贴发送');
+    // wechat:// 不一定是微信注册的 scheme，没跳走就再试一次 weixin://
+    setTimeout(function () {
+      if (document.visibilityState === 'visible') {
+        try { location.href = 'weixin://'; } catch (e) { /* 没有就算了 */ }
+      }
+    }, 700);
   });
 
   MODAL.addEventListener('click', function (e) {
