@@ -297,22 +297,90 @@
   function boot() {
     loadIndex().then(function (data) {
       var issues = (data && data.issues ? data.issues : []).filter(function (x) { return x && x.date; });
-      issues.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+      sortIssues(issues);
       state.issues = issues;
 
       if (!issues.length) { showEmpty(); return; }
 
-      renderArchive();
-      loadHero(issues[0]);
-
-      var latest = issues[0];
-      $('#topbarMeta').textContent = '第 ' + (latest.issue || '—') + ' 期 · ' + dateParts(latest.date).dot;
-      $('#factCount').textContent = '共 ' + issues.length + ' 期';
+      paint();
+      discover();
 
       if (/^#p=/.test(location.hash)) openByDate(location.hash.slice(3));
     }).catch(function (err) {
       showEmpty(err);
     });
+  }
+
+  function sortIssues(list) {
+    list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    return list;
+  }
+
+  function paint() {
+    renderArchive();
+    loadHero(state.issues[0]);
+    var latest = state.issues[0];
+    $('#topbarMeta').textContent = '第 ' + (latest.issue || '—') + ' 期 · ' + dateParts(latest.date).dot;
+    $('#factCount').textContent = '共 ' + state.issues.length + ' 期';
+  }
+
+  /* 目录之外的新文件：直接问一次仓库目录，发现后自动上架 */
+  var REPO_API = 'https://api.github.com/repos/bingyechiang/hualin202502class/contents/papers';
+  var CACHE_KEY = 'hl2_discover';
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function discover() {
+    var newest = state.issues[0];
+    if (!newest || newest.date >= todayStr()) return;
+
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.at && Date.now() - cached.at < 10 * 60 * 1000) { mergeFound(cached.list); return; }
+
+    fetch(REPO_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        var known = {};
+        state.issues.forEach(function (i) { known[i.file] = 1; });
+        var fresh = list.filter(function (f) {
+          return f && /^\d{4}-\d{2}-\d{2}\.txt$/.test(f.name) && !known[f.name] && f.download_url;
+        });
+        return Promise.all(fresh.map(function (f) {
+          return fetch(f.download_url).then(function (r) { return r.text(); }).then(function (t) {
+            var p = parsePaper(t), m = p.meta;
+            return {
+              date: m.date || f.name.slice(0, 10),
+              file: f.name,
+              issue: m.issue || '',
+              title: m.title || '无题',
+              kicker: m.kicker || '',
+              deck: m.deck || '',
+              author: m.author || ''
+            };
+          }).catch(function () { return null; });
+        })).then(function (items) {
+          var got = items.filter(Boolean);
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: got })); } catch (e) {}
+          mergeFound(got);
+        });
+      })
+      .catch(function () { /* 离线或限流：用已有目录就好 */ });
+  }
+
+  function mergeFound(list) {
+    if (!list || !list.length) return;
+    var known = {};
+    state.issues.forEach(function (i) { known[i.file] = 1; });
+    var add = list.filter(function (i) { return i && !known[i.file]; });
+    if (!add.length) return;
+    state.issues = sortIssues(state.issues.concat(add));
+    paint();
+    if (state.current) updateNav();
   }
 
   function showEmpty(err) {
