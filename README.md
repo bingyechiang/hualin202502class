@@ -18,9 +18,8 @@ index.html                  首页（头版 + 往期书架）
 assets/style.css            全部版式
 assets/app.js               读取目录、解析 txt、排成报纸
 papers/2025-12-05.txt       一天的报纸（一天一个文件）
-papers/index.json           自动生成的目录，不要手改
-scripts/build-index.mjs     扫描 papers/*.txt 生成目录
-.github/workflows/build-index.yml   推送 txt 后自动更新目录
+papers/index.json           目录缓存，由脚本生成
+scripts/build-index.mjs     扫描 papers/*.txt 重新生成目录
 ```
 
 ## 怎么写一期报纸
@@ -67,7 +66,14 @@ scripts/build-index.mjs     扫描 papers/*.txt 生成目录
 
 ## 上架
 
-推送到 `main` 分支后，GitHub Action 会扫描 `papers/*.txt` 重写 `papers/index.json`，网站随即更新。
+把 txt 推到 `main` 分支就行。网站打开时会读一次仓库的 `papers/` 目录，发现目录里没有的新文件会自动抓下来、排好、上架，不需要改任何配置。
+
+`papers/index.json` 只是首屏加速用的缓存。想把缓存也刷新一遍，本地跑：
+
+```bash
+node scripts/build-index.mjs
+```
+
 第一次使用请在仓库的 **Settings → Pages** 里把 Source 设为 `main` 分支根目录。
 
 ## 本地预览
