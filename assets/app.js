@@ -412,7 +412,8 @@
     loadHero(state.issues[0]);
     var latest = state.issues[0];
     $('#topbarMeta').textContent = '第 ' + (latest.issue || '—') + ' 期 · ' + dateParts(latest.date).dot;
-    $('#factCount').textContent = '共 ' + state.issues.length + ' 期';
+    var fc = $('#factCount');
+    if (fc) fc.textContent = '共 ' + state.issues.length + ' 期';
   }
 
   /* 目录之外的新文件：直接问一次仓库目录，发现后自动上架 */
@@ -601,27 +602,38 @@
 
   /* ---------------- 事件 ---------------- */
 
-  $('#readerClose').addEventListener('click', closeReader);
-  $('#readerPrev').addEventListener('click', function () { step(1); });
-  $('#readerNext').addEventListener('click', function () { step(-1); });
-  $('#reader').addEventListener('click', function (e) {
-    if (e.target === $('#reader')) closeReader();
-  });
-  document.addEventListener('keydown', function (e) {
-    if ($('#reader').hidden) return;
-    if (e.key === 'Escape') closeReader();
-    if (e.key === 'ArrowLeft') step(1);
-    if (e.key === 'ArrowRight') step(-1);
-  });
+  var readerEl = $('#reader');
+  if (readerEl) {
+    $('#readerClose').addEventListener('click', closeReader);
+    $('#readerPrev').addEventListener('click', function () { step(1); });
+    $('#readerNext').addEventListener('click', function () { step(-1); });
+    readerEl.addEventListener('click', function (e) {
+      if (e.target === readerEl) closeReader();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (readerEl.hidden) return;
+      if (e.key === 'Escape') closeReader();
+      if (e.key === 'ArrowLeft') step(1);
+      if (e.key === 'ArrowRight') step(-1);
+    });
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('.wl') : null;
     if (!a) return;
     e.preventDefault();
+    if (!state.issues.length) return;   /* 预览页里没有往期，点了不跳 */
     openByDate(a.getAttribute('data-date'));
   });
   window.addEventListener('hashchange', function () {
     if (/^#p=/.test(location.hash)) openByDate(location.hash.slice(3));
   });
 
-  boot();
+  /* 预览页复用：把排版函数挂出来，页面没有 #hero 时不启动首页逻辑 */
+  window.PaperKit = {
+    parsePaper: parsePaper,
+    renderSheet: renderSheet,
+    dateParts: dateParts
+  };
+
+  if ($('#hero')) boot();
 })();

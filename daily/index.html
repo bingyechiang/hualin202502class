@@ -70,7 +70,7 @@
         <h2>关于本报</h2>
         <p>《六七日报》是上海市华林中学初一二班（星火中队）的班级日报，每天一期，节假日休刊。</p>
         <p>报头、分栏、印章、分隔线全部由 CSS 排印，没有排版软件，也没有图片素材。</p>
-        <p>报纸由 <b>蒋秉烨</b> 维护。</p>
+        <p>报纸由 <b>蒋秉烨</b> 维护。稿件投微信私信，或写信到 <a class="about-mail" href="mailto:qx@mcdirt.cc.cd">qx@mcdirt.cc.cd</a>。</p>
       </div>
       <dl class="about-facts">
         <div><dt>主办</dt><dd>星火中队编辑部</dd></div>
@@ -85,71 +85,168 @@
     <div class="guide" id="guide">
       <div class="guide-head">
         <h2>投稿指南</h2>
-        <p>把稿子发微信私信给蒋秉烨，或者发邮件到 <a href="mailto:qx@mcdirt.cc.cd">qx@mcdirt.cc.cd</a>。正文按下面的写法写，不用排版，报纸会自己排好。</p>
+        <p>写稿只做三件事：把报头五行填好，把正文分好段，需要花样时加两笔标记。下面三节照着做就行——写好的稿子发微信私信给蒋秉烨，或发邮件到 <a href="mailto:qx@mcdirt.cc.cd">qx@mcdirt.cc.cd</a>，不用排版，报纸会自己排好。</p>
       </div>
 
-      <h3>一、报头</h3>
-      <p class="guide-p">开头几行写「键：值」，一行一项，写完空一行再写正文。没写的项就不显示。</p>
-      <pre class="code">标题：队旗挂上后墙的那天下午
-引题：星火中队主题队会
-副题：四十分钟，三件事，一面旗
-记者：蒋秉烨
-日期：2026-12-05
-期号：001
-天气：晴　4℃ ~ 12℃
-农历：十月廿七</pre>
-      <table class="syntax">
-        <thead><tr><th>键</th><th>排在哪儿</th><th>怎么填</th></tr></thead>
-        <tbody>
-          <tr><td><code>标题</code></td><td>头版大字</td><td>一行最好不超过 18 字</td></tr>
-          <tr><td><code>引题</code></td><td>标题上方的小红字</td><td>四到八个字，说明这条稿子属于什么</td></tr>
-          <tr><td><code>副题</code></td><td>标题下方</td><td>补充一句，可长可短</td></tr>
-          <tr><td><code>记者</code></td><td>标题下方右栏</td><td>署名</td></tr>
-          <tr><td><code>日期</code></td><td>报眉与版次</td><td>写成 <code>2026-12-05</code></td></tr>
-          <tr><td><code>期号</code></td><td>报眉</td><td>三位数，如 <code>001</code></td></tr>
-          <tr><td><code>天气</code>　<code>农历</code></td><td>报眉</td><td>选填</td></tr>
-        </tbody>
-      </table>
+      <!-- 一、报头 -->
+      <details class="fold" open>
+        <summary>
+          <span class="fold-no">一</span>
+          <span class="fold-t">报头</span>
+          <span class="fold-note">最前面五行，决定标题长什么样</span>
+        </summary>
+        <div class="fold-body">
+          <p class="guide-p">稿子开头五行，每行一个「键：值」，中间用中文冒号。五行写完空一行，再写正文。少写哪项，版面上就不出现哪项，不会报错。</p>
 
-      <h3>二、正文</h3>
-      <p class="guide-p">空行分段。下面这些写法可以混着用，写在正文里就会变成对应的版式。</p>
-      <table class="syntax">
-        <thead><tr><th>写法</th><th>效果</th></tr></thead>
-        <tbody>
-          <tr><td><code>== 小标题 ==</code></td><td>分节，同时进右栏「本期要目」</td></tr>
-          <tr><td><code>'''加粗'''</code>　<code>''斜体''</code></td><td>行内强调：三个单引号是加粗，两个是斜体</td></tr>
-          <tr><td><code>* 一项</code></td><td>圆点列表</td></tr>
-          <tr><td><code># 一项</code></td><td>编号列表</td></tr>
-          <tr><td><code>&gt; 一句话</code></td><td>引文，左侧一条红杠</td></tr>
-          <tr><td><code>----</code></td><td>一条分隔线</td></tr>
-          <tr><td><code>{{编者按|一段话}}</code></td><td>带框的按语，放在正文里当插话</td></tr>
-          <tr><td><code>[[2026-12-04]]</code></td><td>指向那一期报纸，点一下就能翻过去</td></tr>
-          <tr><td><code>== 简讯 ==</code>　<code>* 标题｜内容</code></td><td>底部三栏简讯，竖线前是标题，后面是正文</td></tr>
-        </tbody>
-      </table>
+          <div class="spec">
+            <p class="spec-h"><code>标题：</code>头版最大的那行字</p>
+            <div class="spec-row"><span>格式</span><code>标题：你的大标题</code></div>
+            <div class="spec-row"><span>写什么</span><p>这一期最要紧的那件事，一句话说完，不要概括全篇。十二到十八个字最好；超过二十二字会自动缩小字号，看着就弱了。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">标题：队旗挂上后墙的那天下午</p></div>
+          </div>
 
-      <h3>三、一篇完整的稿子</h3>
-      <p class="guide-p">照着改就行。引文、按语、简讯都用上了，实际写的时候按需取用。</p>
-      <pre class="code">标题：队旗挂上后墙的那天下午
-引题：星火中队主题队会
-记者：蒋秉烨
-日期：2026-12-05
-期号：001
+          <div class="spec">
+            <p class="spec-h"><code>引题：</code>标题上方那行红色小字</p>
+            <div class="spec-row"><span>格式</span><code>引题：你的引题</code></div>
+            <div class="spec-row"><span>写什么</span><p>交代这条稿子属于什么场合、什么系列。四个到八个字，比标题虚一点没关系，它只负责把读者领到标题跟前。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">引题：星火中队主题队会</p></div>
+          </div>
 
-下午一点半，教室后排的桌子被推到墙边，中间空出一块两米见方的地。
+          <div class="spec">
+            <p class="spec-h"><code>记者：</code>署名</p>
+            <div class="spec-row"><span>格式</span><code>记者：你的名字</code></div>
+            <div class="spec-row"><span>写什么</span><p>写自己的名字，两个字或三个字都行。会出现在标题下面「本报记者」后面，也在报眉右侧。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">记者：蒋秉烨</p></div>
+          </div>
 
-== 三件事 ==
+          <div class="spec">
+            <p class="spec-h"><code>日期：</code>这一期是哪天</p>
+            <div class="spec-row"><span>格式</span><code>日期：2026-12-05</code></div>
+            <div class="spec-row"><span>写什么</span><p>就写今天。八位数字，年月日之间用减号，月份和日子不足两位补零。<b>这是稿子的文件名，也是存档排序的依据</b>，写错了会排到别的位置去。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">日期：2026-12-05</p></div>
+          </div>
 
-第一件是中队委改选，投票用了无记名。第二件是确定十二月的中队活动。第三件是队旗挂哪儿。
+          <div class="spec">
+            <p class="spec-h"><code>期号：</code>第几期</p>
+            <div class="spec-row"><span>格式</span><code>期号：001</code></div>
+            <div class="spec-row"><span>写什么</span><p>看上一期是多少，这一期加一。上期是 <code>006</code>，这期就写 <code>007</code>。三位数，不足前面补零。记不住就翻往期报纸，每张封面上都印着。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">期号：007</p></div>
+          </div>
 
-&gt; 旗不是挂给检查看的，是挂给我们自己看的。
+          <p class="guide-p guide-p--tip">另外还有三项，都是选填：<code>副题</code>（标题下面补一句，可长可短）、<code>天气</code>（如「晴　4℃ ~ 12℃」）、<code>农历</code>（如「十月廿七」）。这三项会进报眉，不写也不影响。</p>
+        </div>
+      </details>
 
-{{编者按|这面旗后来挂歪了一指，没人提议重挂。}}
+      <!-- 二、正文 -->
+      <details class="fold">
+        <summary>
+          <span class="fold-no">二</span>
+          <span class="fold-t">正文</span>
+          <span class="fold-note">一段一件事，空行分段</span>
+        </summary>
+        <div class="fold-body">
+          <p class="guide-p">正文是纯文字，<b>空一行就是分段</b>。段落之间不要空格缩进，也不要手动折行——排的时候会自动分两栏、自动首字下沉。</p>
 
-== 简讯 ==
+          <div class="spec">
+            <p class="spec-h">第一段：从哪个画面开始</p>
+            <div class="spec-row"><span>格式</span><p>直接写，前面不加任何符号。</p></div>
+            <div class="spec-row"><span>写什么</span><p>不要写「今天下午，我们班举行了……」这种开场。挑一个具体的动作、声音、位置开始，让读者先看见场景，再知道发生了什么。第一段三到五行就够。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">下午一点半，教室后排的桌子被推到墙边，中间空出一块两米见方的地。中队会开始前，旗手把队旗从柜子里取出来，抖了两下，灰在阳光里飘了一会儿。</p></div>
+          </div>
 
-* 值周｜下周轮到本班值周，早上七点十分到岗
-* 图书角｜新增十一本，其中七本是同学自己带来的</pre>
+          <div class="spec">
+            <p class="spec-h">中间段：一件事一段</p>
+            <div class="spec-row"><span>格式</span><p>空一行，接着写。</p></div>
+            <div class="spec-row"><span>写什么</span><p>一场活动通常有三四件事，一件事写成一段，不要全塞进一大段。每段里至少留一个具体的东西：几个人、几分钟、第几排、谁说的哪句话。数字和细节比形容词管用。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">第一件是中队委改选。原学习委员因为要准备竞赛，主动提出换人，投票用了无记名，四十三张票，两个人各得十九票，最后按抽签定。</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">引一句原话</p>
+            <div class="spec-row"><span>格式</span><code>&gt; 一句可以直接引用的话</code></div>
+            <div class="spec-row"><span>写什么</span><p>行首一个大于号加空格。引文会排成独立一块，左边一道红杠，字号比正文大。整篇最多一两处，用在最关键的那句话上，多了就不响了。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">&gt; 旗不是挂给检查看的，是挂给我们自己看的。</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">分节：加小标题</p>
+            <div class="spec-row"><span>格式</span><code>== 小标题 ==</code></div>
+            <div class="spec-row"><span>写什么</span><p>两边各两个等号，中间写小标题。稿子超过六百字就分节，一节讲一个方面。小标题会自动进右栏「本期要目」，读者扫一眼就知道这篇讲了什么。四个字到八个字。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">== 三件事 ==</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">最后一段：停在具体的事上</p>
+            <div class="spec-row"><span>格式</span><p>照常写段落，不要写「通过这次活动，我们深刻认识到……」。</p></div>
+            <div class="spec-row"><span>写什么</span><p>收尾给一个画面、一个后续、一句没说完的话，都比总结好。读者自己会得出结论，不用你替他总结。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">挂旗用了三个人、一把梯子和四颗钉子。挂完退到教室最后面看，旗面有点歪，左边比右边低了一指。没人提议重挂，就这样了。</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">简讯：底部三栏的小消息</p>
+            <div class="spec-row"><span>格式</span><code>== 简讯 ==</code>　然后每行 <code>* 标题｜内容</code></div>
+            <div class="spec-row"><span>写什么</span><p>先单独一行写 <code>== 简讯 ==</code>，下面每条一行，星号开头，竖线前是两到四个字的标签，竖线后是一句话。三条最整齐，一两条也行。适合放通知、值周、失物招领这类不值得单独成篇的事。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">== 简讯 ==<br>* 值周｜下周轮到本班值周，早上七点十分到岗<br>* 图书角｜新增十一本，其中七本是同学自己带来的</p></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 三、可选的花样 -->
+      <details class="fold">
+        <summary>
+          <span class="fold-no">三</span>
+          <span class="fold-t">可选的花样</span>
+          <span class="fold-note">不用也能交稿，用了版面更活</span>
+        </summary>
+        <div class="fold-body">
+          <p class="guide-p">下面这些都不是必需的。一篇稿子里用一两样就够，全用上会显得花。</p>
+
+          <div class="spec">
+            <p class="spec-h">加粗与斜体</p>
+            <div class="spec-row"><span>格式</span><code>'''加粗'''</code>　<code>''斜体''</code></div>
+            <div class="spec-row"><span>写什么</span><p>三个单引号是加粗，两个是斜体。一行里最多强调一处，用来点出关键数字或关键判断。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">'''这面旗会挂到期末。'''值日生每天放学要把它收进柜子。</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">列表</p>
+            <div class="spec-row"><span>格式</span><code>* 一项</code>　<code># 一项</code></div>
+            <div class="spec-row"><span>写什么</span><p>星号是圆点，井号是编号。适合并列的清单：分工、步骤、名单。每条一行，一条不要超过二十字。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg"># 搬桌子　# 取队旗　# 擦黑板</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">分隔线</p>
+            <div class="spec-row"><span>格式</span><code>----</code></div>
+            <div class="spec-row"><span>写什么</span><p>四个减号单独一行，画一条细线。用来隔开两件不太相干的事，一篇里最多一条。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">----</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">编者按</p>
+            <div class="spec-row"><span>格式</span><code>{{编者按|一段话}}</code></div>
+            <div class="spec-row"><span>写什么</span><p>两层花括号，里面用竖线分开名称和内容。会排成一个带框的方块，像编辑在旁边插的一句话。用来补一句正文里不好说的、带点玩笑或带点感慨的话。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">{{编者按|这句话是辅导员在门口说的。说完他就走了，没进来。}}</p></div>
+          </div>
+
+          <div class="spec">
+            <p class="spec-h">指向另一期</p>
+            <div class="spec-row"><span>格式</span><div class="spec-codes"><code>[[2026-12-04]]</code><i>或</i><code>[[2026-12-04|上期]]</code></div></div>
+            <div class="spec-row"><span>写什么</span><p>两层方括号里写日期，会变成红色链接，点一下翻到那一期。竖线后面可以自己定显示的文字。适合写「这件事上期说过」。</p></div>
+            <div class="spec-row"><span>示范</span><p class="eg">这件事[[2026-12-04|上期]]已经提过，这次补上结果。</p></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 预览入口 -->
+      <a class="try" href="../preview/">
+        <div class="try-left">
+          <span class="try-k">试排</span>
+          <b>左边写稿，右边看版</b>
+          <span class="try-d">打开排版预览，一边写一边看排出来的样子。稿子只留在你自己这台电脑上，不会传出去。</span>
+        </div>
+        <span class="try-go">→</span>
+      </a>
     </div>
   </section>
 

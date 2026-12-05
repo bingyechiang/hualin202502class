@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>排版预览 · 六七日报</title>
+<meta name="description" content="六七日报投稿排版预览：左边写稿，右边立刻看到排出来的报纸。">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/compose.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E班%3C/text%3E%3C/svg%3E">
+</head>
+<body class="compose-body">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../">六七日报<span class="brand-sep">·</span>初一二班</a>
+    <nav class="nav">
+      <a href="../daily/">日报</a>
+      <a href="../calendar/">日历</a>
+      <a href="./" class="is-on">排版</a>
+    </nav>
+    <div class="topbar-meta" id="composeMeta">草稿只存在本机</div>
+  </div>
+</header>
+
+<main class="compose">
+
+  <div class="compose-head">
+    <div class="compose-title">
+      <h1>排版预览</h1>
+      <p>左边写稿，右边立刻看到排出来的样子。写完点「保存」，会下载一个 txt。</p>
+    </div>
+    <div class="compose-tools">
+      <button class="btn" id="btnSample" type="button">载入示例</button>
+      <button class="btn" id="btnClear" type="button">清空</button>
+      <button class="btn btn--solid" id="btnSave" type="button">保存</button>
+    </div>
+  </div>
+
+  <div class="compose-tabs" role="tablist">
+    <button class="ctab is-on" id="tabEdit" type="button" role="tab" aria-selected="true">编辑</button>
+    <button class="ctab" id="tabView" type="button" role="tab" aria-selected="false">预览</button>
+  </div>
+
+  <div class="split" id="split">
+
+    <section class="pane pane--edit" aria-label="稿子原文">
+      <div class="pane-bar">
+        <span class="pane-label">源代码</span>
+        <div class="chips">
+          <button class="chip" type="button" data-ins="meta">报头</button>
+          <button class="chip" type="button" data-ins="h2">小标题</button>
+          <button class="chip" type="button" data-ins="quote">引文</button>
+          <button class="chip" type="button" data-ins="note">编者按</button>
+          <button class="chip" type="button" data-ins="list">列表</button>
+          <button class="chip" type="button" data-ins="brief">简讯</button>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"
+          aria-label="稿子原文" placeholder="标题：……&#10;引题：……&#10;记者：……&#10;日期：2026-12-05&#10;期号：001&#10;&#10;正文从这里开始，空行分段。"></textarea>
+      </div>
+      <div class="pane-foot">
+        <span id="statText">0 字</span>
+        <span id="statHint">报头五项没填全也不影响，缺哪项就不显示哪项</span>
+      </div>
+    </section>
+
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整宽度"><i></i></div>
+
+    <section class="pane pane--view" aria-label="排版效果">
+      <div class="pane-bar">
+        <span class="pane-label">预览</span>
+        <span class="pane-note" id="previewNote">第 001 期 · 2026.12.05</span>
+        <span class="pane-zoom" id="zoomNote"></span>
+      </div>
+      <div class="view-scroll" id="viewScroll">
+        <div class="view-fit" id="viewFit">
+          <article class="sheet sheet--live" id="liveSheet"></article>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="compose-tip">
+    稿子自动存在这台电脑的浏览器里，不会上传。<b>保存</b>会下载 <code id="fileName">2026-12-05.txt</code>，然后问你要不要发出去。
+  </p>
+</main>
+
+<!-- ─────────── 保存后 ─────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <p class="modal-k">已保存</p>
+    <h2 id="modalTitle">稿子已经存到下载文件夹</h2>
+    <p class="modal-file"><code id="modalFile">2026-12-05.txt</code><span id="modalStat"></span></p>
+    <p class="modal-p">要现在发出去吗？点下面任意一个，全文会先复制到剪贴板，接着打开对应的应用，粘贴一下就发走了。</p>
+
+    <div class="modal-acts">
+      <a class="act" id="actMail" href="mailto:qx@mcdirt.cc.cd">
+        <span class="act-k">邮件</span>
+        <b>发到 qx@mcdirt.cc.cd</b>
+        <span class="act-d">打开邮箱客户端，标题已填好，正文粘贴即可</span>
+      </a>
+      <a class="act" id="actWechat" href="wechat://">
+        <span class="act-k">微信</span>
+        <b>用微信发</b>
+        <span class="act-d">唤起微信，把全文粘给蒋秉烨，或把 txt 拖进对话框</span>
+      </a>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn" id="btnCopy" type="button">只复制全文</button>
+      <button class="btn btn--ghost" id="btnClose" type="button">先不发</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="../assets/app.js"></script>
+<script src="../assets/compose.js"></script>
+</body>
+</html>
