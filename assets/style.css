@@ -612,7 +612,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .board-grid{display:grid;grid-template-columns:1.42fr 1fr;gap:24px;align-items:start;margin-top:26px}
 
 .panel{
-  background:var(--paper-hi);border:1px solid var(--rule);
+  min-width:0;background:var(--paper-hi);border:1px solid var(--rule);
   padding:18px 20px 20px;
   box-shadow:0 14px 34px -30px rgba(26,23,19,.6);
 }
@@ -633,7 +633,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .cal-nav button:hover{background:var(--ink);color:var(--paper-hi);border-color:var(--ink)}
 .cal-label{font-family:var(--sans);font-size:12px;letter-spacing:.06em;color:var(--ink-2);min-width:88px;text-align:center}
 
-.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:1px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin-bottom:1px}
 .cal-week span{
   font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);
   text-align:center;padding:5px 0;background:var(--paper-2);
@@ -641,11 +641,11 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .cal-week .wk{color:var(--red)}
 
 .cal-grid{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:1px;
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
   background:var(--rule-soft);border:1px solid var(--rule-soft);
 }
 .cal-cell{
-  background:var(--paper-hi);min-height:74px;padding:5px 6px 6px;
+  min-width:0;overflow:hidden;background:var(--paper-hi);min-height:74px;padding:5px 6px 6px;
   position:relative;display:flex;flex-direction:column;gap:2px;
 }
 .cal-d{font-family:var(--serif);font-size:15px;line-height:1.2;color:var(--ink)}
@@ -680,7 +680,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .cal-error{padding:24px 0;font-family:var(--sans);font-size:12px;color:var(--ink-3)}
 
 /* 课表 */
-.tt-wrap{overflow-x:auto}
+.tt-wrap{overflow-x:auto;min-width:0}
 .tt{border-collapse:collapse;width:100%;min-width:340px}
 .tt th,.tt td{border:1px solid var(--rule-soft);text-align:center}
 .tt thead th{
