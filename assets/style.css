@@ -75,6 +75,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 }
 .brand-sep{color:var(--red);margin:0 .45em;font-weight:400}
 .nav{display:flex;gap:26px;font-family:var(--sans);font-size:13.5px;letter-spacing:.04em;margin-left:auto}
+.nav a{white-space:nowrap}
 .nav a{position:relative;padding:4px 0;color:var(--ink-2);transition:color .2s}
 .nav a::after{
   content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;
@@ -161,8 +162,10 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 /* 竖排刊名 */
 .mast-vert{
   writing-mode:vertical-rl;
+  white-space:nowrap;
   font-family:var(--sans);font-size:12px;letter-spacing:.3em;
-  color:var(--ink-2);border-left:1px solid var(--rule);padding-left:12px;height:clamp(52px,6vw,70px);
+  color:var(--ink-2);border-left:1px solid var(--rule);padding-left:12px;
+  align-self:flex-end;
 }
 
 .dateline{
@@ -523,6 +526,11 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
   .foot-links{margin-left:0;width:100%;margin-top:6px}
   .sheet--read .lead-side{grid-template-columns:1fr}
   .reader-scroll{padding:4px 10px 40px}
+}
+@media (max-width:420px){
+  .topbar-in{padding:0 14px;gap:10px}
+  .brand{font-size:13px;letter-spacing:0}
+  .nav{gap:12px;font-size:12px}
 }
 @media (max-width:360px){
   .archive-grid{grid-template-columns:1fr}
