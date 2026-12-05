@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日历 · 六七日报</title>
+<meta name="description" content="六七日报日历：本月日历、课表与倒计时。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E班%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#board">跳到看板</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../">六七日报<span class="brand-sep">·</span>初一二班</a>
+    <nav class="nav">
+      <a href="../daily/">日报</a>
+      <a href="./" class="is-on">日历</a>
+    </nav>
+    <div class="topbar-meta" id="topbarMeta"></div>
+  </div>
+</header>
+
+<main id="board" class="board">
+  <header class="board-head">
+    <div>
+      <h1>班级日历</h1>
+      <p>本月日历、每周课表，和离期末还有多少天。<span id="boardSub">上海市华林中学 初一二班 · 星火中队</span></p>
+    </div>
+    <a class="board-back" href="../daily/">← 回到日报</a>
+  </header>
+
+  <div class="board-grid">
+    <!-- 日历 -->
+    <section class="panel panel--cal" aria-labelledby="calTitle">
+      <div class="panel-head">
+        <h2 id="calTitle">本月日历</h2>
+        <div class="cal-nav">
+          <button type="button" id="calPrev" aria-label="上个月">←</button>
+          <span id="calLabel" class="cal-label">—</span>
+          <button type="button" id="calNext" aria-label="下个月">→</button>
+        </div>
+      </div>
+      <div class="cal-week" aria-hidden="true">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="wk">六</span><span class="wk">日</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="dot dot--today"></i>今天</span>
+        <span><i class="dot dot--off"></i>节假日</span>
+        <span><i class="dot dot--work"></i>调休上课</span>
+        <span><i class="dot dot--event"></i>班级事项</span>
+        <span class="cal-source" id="calSource">节假日数据：holiday-cn</span>
+      </div>
+    </section>
+
+    <!-- 课表 -->
+    <section class="panel panel--tt" aria-labelledby="ttTitle">
+      <div class="panel-head">
+        <h2 id="ttTitle">课表</h2>
+        <span class="panel-note" id="ttNote">初一二班 · 每周</span>
+      </div>
+      <div class="tt-wrap">
+        <table class="tt" id="ttTable">
+          <thead>
+            <tr><th class="tt-corner">节次</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="tt-foot">课表如有调整，以班主任通知为准。</p>
+    </section>
+  </div>
+
+  <!-- 倒计时 -->
+  <section class="board-cd" aria-labelledby="cdTitle">
+    <div class="panel-head">
+      <h2 id="cdTitle">倒计时</h2>
+      <span class="panel-note">按校历计算，日期到了自动更新</span>
+    </div>
+    <div class="cd-grid" id="cdGrid"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-mark">六七日报</div>
+    <p>上海市华林中学 初一二班 · 星火中队</p>
+    <p class="foot-links"><a href="../daily/">回到日报</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
+  </div>
+</footer>
+
+<script src="../assets/board.js"></script>
+</body>
+</html>

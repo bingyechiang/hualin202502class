@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日报 · 六七日报</title>
+<meta name="description" content="六七日报：上海市华林中学初一二班的班级日报，每天一期，头版头条与往期存档。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E班%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#today">跳到今日头版</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../">六七日报<span class="brand-sep">·</span>初一二班</a>
+    <nav class="nav">
+      <a href="./" class="is-on">日报</a>
+      <a href="../calendar/">日历</a>
+    </nav>
+    <div class="topbar-meta" id="topbarMeta"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ─────────── 今日头版 ─────────── -->
+  <section id="today" class="today">
+    <div class="today-tag">
+      <span class="today-tag-line"></span>
+      <span class="today-tag-text">今日头版</span>
+      <span class="today-tag-line"></span>
+    </div>
+
+    <div id="hero" class="hero" aria-live="polite">
+      <div class="sheet skeleton">
+        <div class="sk-mast"></div>
+        <div class="sk-line w70"></div>
+        <div class="sk-line w40"></div>
+        <div class="sk-cols"><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="today-foot">
+      <span id="heroHint">正在调取今日版面…</span>
+      <a href="#archive" class="today-foot-link">翻看往期报纸 ↓</a>
+    </div>
+  </section>
+
+  <!-- ─────────── 往期报纸 ─────────── -->
+  <section id="archive" class="archive">
+    <div class="archive-head">
+      <div class="archive-title">
+        <h2>往期报纸</h2>
+        <p>一天一期，按日期存档。点开任意一期，可读当天的完整版面。</p>
+      </div>
+      <div class="archive-tools">
+        <div class="months" id="months" role="tablist" aria-label="按月份筛选"></div>
+      </div>
+    </div>
+
+    <div id="archiveGrid" class="archive-grid" aria-live="polite"></div>
+    <p id="archiveEmpty" class="archive-empty" hidden></p>
+  </section>
+
+  <!-- ─────────── 关于 ─────────── -->
+  <section id="about" class="about">
+    <div class="about-grid">
+      <div>
+        <h2>关于本报</h2>
+        <p>《六七日报》是上海市华林中学初一二班（星火中队）的班级日报，每天一期，节假日休刊。</p>
+        <p>报头、分栏、印章、分隔线全部由 CSS 排印，没有排版软件，也没有图片素材。</p>
+        <p>报纸由 <b>蒋秉烨</b> 维护。</p>
+      </div>
+      <dl class="about-facts">
+        <div><dt>主办</dt><dd>星火中队编辑部</dd></div>
+        <div><dt>刊期</dt><dd>每日一期，节假日休刊</dd></div>
+        <div><dt>创刊</dt><dd>2026 年 9 月</dd></div>
+        <div><dt>维护</dt><dd>蒋秉烨</dd></div>
+        <div><dt>投稿</dt><dd>微信私信 或 邮箱</dd></div>
+        <div><dt>邮箱</dt><dd><a class="about-mail" href="mailto:qx@mcdirt.cc.cd">qx@mcdirt.cc.cd</a></dd></div>
+      </dl>
+    </div>
+
+    <div class="guide" id="guide">
+      <div class="guide-head">
+        <h2>投稿指南</h2>
+        <p>把稿子发微信私信给蒋秉烨，或者发邮件到 <a href="mailto:qx@mcdirt.cc.cd">qx@mcdirt.cc.cd</a>。正文按下面的写法写，不用排版，报纸会自己排好。</p>
+      </div>
+
+      <h3>一、报头</h3>
+      <p class="guide-p">开头几行写「键：值」，一行一项，写完空一行再写正文。没写的项就不显示。</p>
+      <pre class="code">标题：队旗挂上后墙的那天下午
+引题：星火中队主题队会
+副题：四十分钟，三件事，一面旗
+记者：蒋秉烨
+日期：2026-12-05
+期号：001
+天气：晴　4℃ ~ 12℃
+农历：十月廿七</pre>
+      <table class="syntax">
+        <thead><tr><th>键</th><th>排在哪儿</th><th>怎么填</th></tr></thead>
+        <tbody>
+          <tr><td><code>标题</code></td><td>头版大字</td><td>一行最好不超过 18 字</td></tr>
+          <tr><td><code>引题</code></td><td>标题上方的小红字</td><td>四到八个字，说明这条稿子属于什么</td></tr>
+          <tr><td><code>副题</code></td><td>标题下方</td><td>补充一句，可长可短</td></tr>
+          <tr><td><code>记者</code></td><td>标题下方右栏</td><td>署名</td></tr>
+          <tr><td><code>日期</code></td><td>报眉与版次</td><td>写成 <code>2026-12-05</code></td></tr>
+          <tr><td><code>期号</code></td><td>报眉</td><td>三位数，如 <code>001</code></td></tr>
+          <tr><td><code>天气</code>　<code>农历</code></td><td>报眉</td><td>选填</td></tr>
+        </tbody>
+      </table>
+
+      <h3>二、正文</h3>
+      <p class="guide-p">空行分段。下面这些写法可以混着用，写在正文里就会变成对应的版式。</p>
+      <table class="syntax">
+        <thead><tr><th>写法</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td><code>== 小标题 ==</code></td><td>分节，同时进右栏「本期要目」</td></tr>
+          <tr><td><code>'''加粗'''</code>　<code>''斜体''</code></td><td>行内强调：三个单引号是加粗，两个是斜体</td></tr>
+          <tr><td><code>* 一项</code></td><td>圆点列表</td></tr>
+          <tr><td><code># 一项</code></td><td>编号列表</td></tr>
+          <tr><td><code>&gt; 一句话</code></td><td>引文，左侧一条红杠</td></tr>
+          <tr><td><code>----</code></td><td>一条分隔线</td></tr>
+          <tr><td><code>{{编者按|一段话}}</code></td><td>带框的按语，放在正文里当插话</td></tr>
+          <tr><td><code>[[2026-12-04]]</code></td><td>指向那一期报纸，点一下就能翻过去</td></tr>
+          <tr><td><code>== 简讯 ==</code>　<code>* 标题｜内容</code></td><td>底部三栏简讯，竖线前是标题，后面是正文</td></tr>
+        </tbody>
+      </table>
+
+      <h3>三、一篇完整的稿子</h3>
+      <p class="guide-p">照着改就行。引文、按语、简讯都用上了，实际写的时候按需取用。</p>
+      <pre class="code">标题：队旗挂上后墙的那天下午
+引题：星火中队主题队会
+记者：蒋秉烨
+日期：2026-12-05
+期号：001
+
+下午一点半，教室后排的桌子被推到墙边，中间空出一块两米见方的地。
+
+== 三件事 ==
+
+第一件是中队委改选，投票用了无记名。第二件是确定十二月的中队活动。第三件是队旗挂哪儿。
+
+&gt; 旗不是挂给检查看的，是挂给我们自己看的。
+
+{{编者按|这面旗后来挂歪了一指，没人提议重挂。}}
+
+== 简讯 ==
+
+* 值周｜下周轮到本班值周，早上七点十分到岗
+* 图书角｜新增十一本，其中七本是同学自己带来的</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-mark">六七日报</div>
+    <p>上海市华林中学 初一二班 · 星火中队</p>
+    <p class="foot-links"><a href="#today">回到头版</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
+  </div>
+</footer>
+
+<!-- ─────────── 阅读器 ─────────── -->
+<div class="reader" id="reader" hidden>
+  <div class="reader-bar">
+    <button class="reader-btn" id="readerClose" type="button">关闭</button>
+    <div class="reader-nav">
+      <button class="reader-btn" id="readerPrev" type="button">上一期</button>
+      <button class="reader-btn" id="readerNext" type="button">下一期</button>
+    </div>
+  </div>
+  <div class="reader-scroll" id="readerScroll">
+    <article class="sheet sheet--read" id="readerSheet"></article>
+  </div>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

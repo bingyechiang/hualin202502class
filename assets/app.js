@@ -5,10 +5,10 @@
 (function () {
   'use strict';
 
-  var INDEX_URL = 'papers/index.json';
+  var INDEX_URL = '../papers/index.json';
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-  var state = { issues: [], filter: 'all', current: null };
+  var state = { issues: [], filter: 'all', current: null, board: null };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -47,6 +47,27 @@
     };
   }
 
+  /* ---------------- 倒计时 ---------------- */
+
+  function countdownItems(limit) {
+    var b = state.board;
+    if (!b || !b.countdowns) return [];
+    var now = new Date();
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return b.countdowns.map(function (c) {
+      var d = new Date(c.date + 'T00:00:00');
+      var n = Math.round((d - t0) / 86400000);
+      return {
+        name: c.name,
+        days: n,
+        num: n > 0 ? n : (n === 0 ? '今天' : Math.abs(n)),
+        unit: n > 0 ? '天' : (n === 0 ? '' : '天前')
+      };
+    }).filter(function (c) { return c.days >= 0; })
+      .sort(function (a, c) { return a.days - c.days; })
+      .slice(0, limit || 3);
+  }
+
   /* ---------------- 解析 txt ---------------- */
 
   var META_KEYS = {
@@ -64,6 +85,13 @@
     '栏目': 'section'
   };
 
+  function parseTemplate(line) {
+    var m = /^\{\{\s*([^|}]+?)\s*(?:\|([\s\S]*?))?\s*\}\}$/.exec(line);
+    if (!m) return null;
+    var args = (m[2] || '').split('|').map(function (x) { return x.trim(); });
+    return { type: 'tpl', name: m[1].trim(), args: args };
+  }
+
   function parsePaper(text) {
     var lines = String(text).replace(/\r\n?/g, '\n').split('\n');
     var meta = {};
@@ -72,7 +100,7 @@
 
     while (i < lines.length && lines[i].trim() !== '') { head.push(lines[i].trim()); i++; }
 
-    // 只有每一行都像「键：值」时才当作报头信息
+    // 只有每一行都像「键：值」时才当作报头
     var looksMeta = head.length > 0 && head.every(function (l) {
       return /^[^：:]{2,6}[：:]\s*\S/.test(l);
     });
@@ -88,32 +116,58 @@
     var blocks = [];
     var mode = 'body';
     var buf = [];
+    var list = null;
 
-    function flush() {
+    function flushPara() {
       if (!buf.length) return;
       var p = buf.join('');
       buf = [];
       if (p.trim()) blocks.push({ type: 'p', text: p.trim() });
     }
 
-    for (; i < lines.length; i++) {
-      var raw = lines[i];
-      var line = raw.trim();
+    function flushList() {
+      if (list && list.items.length) blocks.push(list);
+      list = null;
+    }
 
-      if (!line) { flush(); continue; }
+    function flushAll() { flushPara(); flushList(); }
 
-      if (/^##\s*/.test(line)) {
-        flush();
-        var h = line.replace(/^##\s*/, '');
-        if (/简讯|快讯|短讯/.test(h)) { mode = 'briefs'; blocks.push({ type: 'briefhead', text: h }); }
-        else { mode = 'body'; blocks.push({ type: 'h', text: h }); }
-        continue;
+    function heading(text) {
+      flushAll();
+      if (/简讯|快讯|短讯/.test(text)) {
+        mode = 'briefs';
+        blocks.push({ type: 'briefhead', text: text });
+      } else {
+        mode = 'body';
+        blocks.push({ type: 'h2', text: text });
       }
+    }
 
-      if (/^>\s?/.test(line)) {
-        flush();
+    for (; i < lines.length; i++) {
+      var line = lines[i].trim();
+
+      if (!line) { flushAll(); continue; }
+
+      // ---- 分隔线
+      if (/^-{4,}$/.test(line)) { flushAll(); blocks.push({ type: 'hr' }); continue; }
+
+      // ---- 小标题 === / == / ##
+      var h3m = /^===\s*(.+?)\s*===$/.exec(line);
+      if (h3m) { flushAll(); blocks.push({ type: 'h3', text: h3m[1] }); continue; }
+      var h2m = /^==\s*(.+?)\s*==$/.exec(line);
+      if (h2m) { heading(h2m[1]); continue; }
+      var h2legacy = /^##\s*(.+)$/.exec(line);
+      if (h2legacy) { heading(h2legacy[1]); continue; }
+
+      // ---- 模板 {{名称|参数}}
+      var tpl = parseTemplate(line);
+      if (tpl) { flushAll(); blocks.push(tpl); continue; }
+
+      // ---- 引文 >
+      if (/^>/.test(line)) {
+        flushAll();
         var q = [];
-        while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+        while (i < lines.length && /^>/.test(lines[i].trim())) {
           q.push(lines[i].trim().replace(/^>\s?/, ''));
           i++;
         }
@@ -122,24 +176,64 @@
         continue;
       }
 
-      if (/^[-*·]\s+/.test(line)) {
-        flush();
-        var item = line.replace(/^[-*·]\s+/, '');
-        var parts = item.split(/[｜|]/);
-        blocks.push({
-          type: 'brief',
-          title: (parts[0] || '').trim(),
-          text: parts.slice(1).join('｜').trim()
-        });
+      // ---- 列表 * / #（简讯区里的 * 是简讯条目）
+      var lm = /^([*#])\s+(.+)$/.exec(line);
+      if (lm) {
+        flushPara();
+        if (mode === 'briefs' && lm[1] === '*') {
+          flushList();
+          var parts = lm[2].split(/[｜|]/);
+          blocks.push({
+            type: 'brief',
+            title: (parts[0] || '').trim(),
+            text: parts.slice(1).join('｜').trim()
+          });
+          continue;
+        }
+        var kind = lm[1] === '*' ? 'ul' : 'ol';
+        if (!list || list.type !== kind) { flushList(); list = { type: kind, items: [] }; }
+        list.items.push(lm[2]);
         continue;
       }
 
-      if (mode === 'briefs') { flush(); mode = 'body'; }
+      if (mode === 'briefs') { flushAll(); mode = 'body'; }
       buf.push(line);
     }
-    flush();
+    flushAll();
 
     return { meta: meta, blocks: blocks };
+  }
+
+  /* ---------------- 行内语法 ---------------- */
+
+  function inline(text) {
+    return esc(text)
+      .replace(/'{3}([^']+?)'{3}/g, '<strong>$1</strong>')
+      .replace(/''([^']+?)''/g, '<em>$1</em>')
+      .replace(/\[\[(\d{4}-\d{2}-\d{2})(?:\|([^\]]+))?\]\]/g, function (_, d, t) {
+        return '<a class="wl" href="#p=' + d + '" data-date="' + d + '">' + (t || d) + '</a>';
+      })
+      .replace(/\[\[([^\]]+)\]\]/g, '<span class="wl-plain">$1</span>');
+  }
+
+  function renderTemplate(b) {
+    var kind = /编者按|按语/.test(b.name) ? 'note' : /提示|注意/.test(b.name) ? 'tip' : 'box';
+    var body = b.args.filter(function (a) { return a; }).map(inline).join('<br>');
+    return '<div class="tpl tpl--' + kind + '"><b>' + esc(b.name) + '</b><p>' + body + '</p></div>';
+  }
+
+  function renderBlock(b) {
+    switch (b.type) {
+      case 'p': return '<p>' + inline(b.text) + '</p>';
+      case 'h2': return '<h3>' + inline(b.text) + '</h3>';
+      case 'h3': return '<h4>' + inline(b.text) + '</h4>';
+      case 'hr': return '<hr class="w-hr">';
+      case 'quote': return '<blockquote><p>' + inline(b.text) + '</p></blockquote>';
+      case 'ul': return '<ul class="w-ul">' + b.items.map(function (t) { return '<li>' + inline(t) + '</li>'; }).join('') + '</ul>';
+      case 'ol': return '<ol class="w-ol">' + b.items.map(function (t) { return '<li>' + inline(t) + '</li>'; }).join('') + '</ol>';
+      case 'tpl': return renderTemplate(b);
+      default: return '';
+    }
   }
 
   /* ---------------- 渲染：整版报纸 ---------------- */
@@ -165,19 +259,13 @@
     // 报眉
     var ticker = [d.cn + '　' + d.week];
     if (meta.weather) ticker.push(meta.weather);
-    if (meta.duty) ticker.push('值日 ' + meta.duty);
     if (meta.lunar) ticker.push(meta.lunar);
 
     // 正文
-    var bodyHtml = body.map(function (b) {
-      if (b.type === 'p') return '<p>' + esc(b.text) + '</p>';
-      if (b.type === 'h') return '<h3>' + esc(b.text) + '</h3>';
-      if (b.type === 'quote') return '<blockquote><p>' + esc(b.text) + '</p></blockquote>';
-      return '';
-    }).join('');
+    var bodyHtml = body.map(renderBlock).join('');
 
     // 本期要目：优先用小标题，没有小标题就用简讯
-    var sections = body.filter(function (b) { return b.type === 'h'; }).map(function (b) { return b.text; });
+    var sections = body.filter(function (b) { return b.type === 'h2' || b.type === 'h3'; }).map(function (b) { return b.text; });
     var tocItems = sections.concat(briefs.map(function (b) { return b.title; })).filter(function (t, i, arr) {
       return t && arr.indexOf(t) === i;
     });
@@ -185,21 +273,16 @@
       return '<li><span>' + esc(t) + '</span></li>';
     }).join('');
 
-    // 数据
-    var stats = meta.stats ? meta.stats.split(/[｜|]/).map(splitStat).slice(0, 3) : [];
-    var statsHtml = stats.length ? '<div class="side-box"><h3 class="side-h">今日数字</h3>' +
-      stats.map(function (s) {
-        return '<div class="fact-row"><dt>' + esc(s.k) + '</dt><dd>' + esc(s.v) + '</dd></div>';
-      }).join('') + '</div>' : '';
-
-    // 倒计时
-    var cdHtml = '';
-    if (meta.countdown) {
-      var cd = meta.countdown.split(/[｜|]/);
-      cdHtml = '<div class="side-box"><h3 class="side-h">倒计时</h3>' +
-        '<div class="countdown"><b>' + esc((cd[1] || '').replace(/[^\d]/g, '') || '—') + '</b>' +
-        '<span>天后 · ' + esc(cd[0] || '') + '</span></div></div>';
-    }
+    // 倒计时：取 data/board.json 里最近的三条
+    var cds = opts.reader ? [] : countdownItems(3);
+    var cdHtml = cds.length ? (
+      '<div class="side-box"><h3 class="side-h">倒计时</h3><div class="cd-list">' +
+      cds.map(function (c) {
+        return '<a class="cd-row" href="../calendar/"><span class="cd-k">' + esc(c.name) + '</span>' +
+          '<span class="cd-v' + (c.days < 0 ? ' is-past' : '') + '"><b>' + esc(c.num) + '</b>' + esc(c.unit) + '</span></a>';
+      }).join('') +
+      '</div><a class="cd-more" href="../calendar/">查看更多<span>→</span></a></div>'
+    ) : '';
 
     var briefsHtml = briefs.length ? (
       '<div class="briefs">' +
@@ -211,10 +294,10 @@
       '</div></div>'
     ) : '';
 
-    var sideHtml = (tocHtml || statsHtml || cdHtml) ? (
+    var sideHtml = (tocHtml || cdHtml) ? (
       '<aside class="lead-side">' +
       (tocHtml ? '<section><h3 class="side-h">本期要目</h3><ol class="side-list">' + tocHtml + '</ol></section>' : '') +
-      statsHtml + cdHtml +
+      cdHtml +
       '</aside>'
     ) : '';
 
@@ -226,21 +309,21 @@
 
         '<header class="mast">' +
           '<div class="mast-left">' +
-            '<h1 class="mast-name">华林二班</h1>' +
-            '<p class="mast-sub">Hualin Class Two · Daily</p>' +
+            '<h1 class="mast-name">六七日报</h1>' +
+            '<p class="mast-sub">上海市华林中学　初一二班　星火中队</p>' +
           '</div>' +
           '<div class="mast-right">' +
-            '<div class="seal">班报</div>' +
+            '<div class="seal">六七</div>' +
             '<div class="mast-vert">班级日报</div>' +
           '</div>' +
         '</header>' +
 
         '<div class="dateline">' +
-          '<span>' + esc(d.cn) + '</span>' +
+          (issueNo ? '<span class="issue">第 ' + esc(issueNo) + ' 期</span>' : '<span>' + esc(d.cn) + '</span>') +
           '<span>' + esc(d.week) + '</span>' +
-          (issueNo ? '<span class="issue">第 ' + esc(issueNo) + ' 期</span>' : '') +
           '<span class="grow"></span>' +
           (author ? '<span>本期执笔 ' + esc(author) + '</span>' : '') +
+          '<span class="mo">' + esc(d.dot) + '</span>' +
         '</div>' +
 
         '<div class="lead-head">' +
@@ -263,7 +346,7 @@
         '</div>' +
 
         '<div class="sheet-foot">' +
-          '<span>华林二班编辑部</span>' +
+          '<span>六七日报编辑部</span>' +
           '<span>' + esc(d.dot) + '　第 ' + esc(issueNo || '—') + ' 期</span>' +
         '</div>' +
       '</div>';
@@ -294,8 +377,16 @@
     });
   }
 
+  function loadBoardData() {
+    return fetch('../data/board.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
   function boot() {
-    loadIndex().then(function (data) {
+    Promise.all([loadIndex(), loadBoardData()]).then(function (res) {
+      var data = res[0];
+      state.board = res[1];
       var issues = (data && data.issues ? data.issues : []).filter(function (x) { return x && x.date; });
       sortIssues(issues);
       state.issues = issues;
@@ -394,7 +485,7 @@
   }
 
   function loadHero(issue) {
-    fetch('papers/' + issue.file, { cache: 'no-store' })
+    fetch('../papers/' + issue.file, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (txt) {
         var paper = parsePaper(txt);
@@ -470,7 +561,7 @@
     updateNav();
 
     var cached = state.papers && state.papers[date];
-    var get = cached ? Promise.resolve(cached) : fetch('papers/' + issue.file, { cache: 'no-store' })
+    var get = cached ? Promise.resolve(cached) : fetch('../papers/' + issue.file, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (t) {
         var p = parsePaper(t);
@@ -481,7 +572,7 @@
 
     get.then(function (paper) {
       if (state.current !== issue) return;
-      sheet.innerHTML = renderSheet(paper, issue);
+      sheet.innerHTML = renderSheet(paper, issue, { reader: true });
       sheet.scrollTop = 0;
     }).catch(function () {
       sheet.innerHTML = '<div class="sheet-in"><p style="font-family:var(--sans);font-size:13px">这一期读取失败。</p></div>';
@@ -521,6 +612,12 @@
     if (e.key === 'Escape') closeReader();
     if (e.key === 'ArrowLeft') step(1);
     if (e.key === 'ArrowRight') step(-1);
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.wl') : null;
+    if (!a) return;
+    e.preventDefault();
+    openByDate(a.getAttribute('data-date'));
   });
   window.addEventListener('hashchange', function () {
     if (/^#p=/.test(location.hash)) openByDate(location.hash.slice(3));

@@ -3,130 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>华林二班 · 班级日报</title>
-<meta name="description" content="华林二班班级日报：每天一期，头版头条、班级简讯与往期报纸存档。">
+<title>六七日报 · 上海市华林中学初一二班</title>
+<meta name="description" content="六七日报：上海市华林中学初一二班的班级日报。今日头版、往期存档、本月日历与课表。">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E班%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='13' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E%E5%85%AD%3C/text%3E%3C/svg%3E">
 </head>
-<body>
-
-<a class="skip" href="#today">跳到今日头版</a>
+<body class="cover-page">
 
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="./">华林二班<span class="brand-sep">·</span>班级日报</a>
+    <a class="brand" href="./">六七日报<span class="brand-sep">·</span>初一二班</a>
     <nav class="nav">
-      <a href="#today" class="is-on">今日头版</a>
-      <a href="#archive">往期报纸</a>
-      <a href="#about">关于本报</a>
+      <a href="daily/">日报</a>
+      <a href="calendar/">日历</a>
     </nav>
-    <div class="topbar-meta" id="topbarMeta"></div>
+    <div class="topbar-meta" id="coverMeta"></div>
   </div>
 </header>
 
-<main>
-  <!-- ─────────── 今日头版 ─────────── -->
-  <section id="today" class="today">
-    <div class="today-tag">
-      <span class="today-tag-line"></span>
-      <span class="today-tag-text">今日头版</span>
-      <span class="today-tag-line"></span>
+<main class="home">
+  <article class="sheet home-sheet">
+    <div class="ticker">
+      <span class="tk-red" id="coverDate">2026年12月5日 星期六</span>
+      <span>上海市华林中学　初一二班</span>
+      <span class="tk-opt">星火中队</span>
     </div>
 
-    <div id="hero" class="hero" aria-live="polite">
-      <div class="sheet skeleton">
-        <div class="sk-mast"></div>
-        <div class="sk-line w70"></div>
-        <div class="sk-line w40"></div>
-        <div class="sk-cols"><i></i><i></i></div>
+    <header class="mast">
+      <div class="mast-left">
+        <h1 class="mast-name">六七日报</h1>
+        <p class="mast-sub">上海市华林中学　初一二班　星火中队</p>
       </div>
-    </div>
-
-    <div class="today-foot">
-      <span id="heroHint">正在调取今日版面…</span>
-      <a href="#archive" class="today-foot-link">翻看往期报纸 ↓</a>
-    </div>
-  </section>
-
-  <!-- ─────────── 往期报纸 ─────────── -->
-  <section id="archive" class="archive">
-    <div class="archive-head">
-      <div class="archive-title">
-        <h2>往期报纸</h2>
-        <p>一天一期，按日期存档。点开任意一期，可读当天的完整版面。</p>
+      <div class="mast-right">
+        <div class="seal">六七</div>
+        <div class="mast-vert">班级日报</div>
       </div>
-      <div class="archive-tools">
-        <div class="months" id="months" role="tablist" aria-label="按月份筛选"></div>
-      </div>
+    </header>
+
+    <div class="dateline">
+      <span id="coverIssueLine">第 001 期</span>
+      <span class="grow"></span>
+      <span>每日一期 · 节假日休刊</span>
     </div>
 
-    <div id="archiveGrid" class="archive-grid" aria-live="polite"></div>
-    <p id="archiveEmpty" class="archive-empty" hidden></p>
-  </section>
+    <nav class="entries" aria-label="版面入口">
+      <a class="entry" href="daily/">
+        <span class="entry-k">日报</span>
+        <span class="entry-d">今天的头版头条，以及按日期存着的往期报纸。</span>
+        <span class="entry-n" id="entryIssues">共 1 期</span>
+      </a>
+      <a class="entry" href="calendar/">
+        <span class="entry-k">日历</span>
+        <span class="entry-d">本月日历、每周课表，还有离期末还有多少天。</span>
+        <span class="entry-n" id="entryDays">距期末考试 —</span>
+      </a>
+    </nav>
 
-  <!-- ─────────── 关于 ─────────── -->
-  <section id="about" class="about">
-    <div class="about-grid">
-      <div>
-        <h2>关于本报</h2>
-        <p>《华林二班》是一份由本班同学自己写的日报。每天一篇 txt，放进仓库的 <code>papers/</code> 目录，网站自动把它排成一版报纸。</p>
-        <p>没有排版软件，没有图片素材。报头、分栏、印章、分隔线，全部由 CSS 画出来。</p>
-      </div>
-      <dl class="about-facts">
-        <div><dt>出版</dt><dd>华林二班编辑部</dd></div>
-        <div><dt>刊期</dt><dd>每日一期，节假日休刊</dd></div>
-        <div><dt>投稿</dt><dd>任意 txt 文件，见下方格式</dd></div>
-        <div><dt>存档</dt><dd id="factCount">—</dd></div>
-      </dl>
+    <div class="home-foot">
+      <span>投稿：微信私信蒋秉烨，或写信到 qx@mcdirt.cc.cd</span>
+      <span>全部版面由 CSS 排印</span>
     </div>
-
-    <details class="howto">
-      <summary>怎么写一期报纸（txt 格式）</summary>
-      <pre><code>标题：零下三度，我们跑完了三公里
-引题：冬季长跑测试
-副题：全班 42 人全部完赛，平均成绩比去年快了 47 秒
-记者：王雨桐
-日期：2025-12-05
-期号：001
-
-正文第一段，空行分段。
-
-## 小标题
-
-小标题下面的段落。
-
-&gt; 一句可以直接引用的原话
-
-## 简讯
-- 图书角开张｜三十七本书，两把椅子，一个借书登记本
-- 期末安排｜第十八周一开始复习周</code></pre>
-      <p class="howto-note">把文件命名为 <code>2025-12-05.txt</code> 放进 <code>papers/</code>，推送后 GitHub Action 会自动更新目录。</p>
-    </details>
-  </section>
+  </article>
 </main>
 
-<footer class="foot">
-  <div class="foot-in">
-    <div class="foot-mark">华林二班</div>
-    <p>班级日报 · 全部版面由 CSS 排印</p>
-    <p class="foot-links"><a href="#today">回到头版</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
-  </div>
-</footer>
-
-<!-- ─────────── 阅读器 ─────────── -->
-<div class="reader" id="reader" hidden>
-  <div class="reader-bar">
-    <button class="reader-btn" id="readerClose" type="button">关闭</button>
-    <div class="reader-nav">
-      <button class="reader-btn" id="readerPrev" type="button">上一期</button>
-      <button class="reader-btn" id="readerNext" type="button">下一期</button>
-    </div>
-  </div>
-  <div class="reader-scroll" id="readerScroll">
-    <article class="sheet sheet--read" id="readerSheet"></article>
-  </div>
-</div>
-
-<script src="assets/app.js"></script>
+<script src="assets/cover.js"></script>
 </body>
 </html>
