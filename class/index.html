@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同学 · 六七日报</title>
+<meta name="description" content="六七日报同学录：初一二班座位表、班委与课代表名单。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a8281e' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23a8281e' font-family='serif'%3E班%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#seats">跳到座位表</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../">六七日报<span class="brand-sep">·</span>初一二班</a>
+    <nav class="nav">
+      <a href="../daily/">日报</a>
+      <a href="../calendar/">日历</a>
+      <a href="./" class="is-on">同学</a>
+    </nav>
+    <div class="topbar-meta" id="topbarMeta"></div>
+  </div>
+</header>
+
+<main class="board class-page" id="seats">
+  <header class="board-head">
+    <div>
+      <h1>同学</h1>
+      <p>三十四个人，六组六排，讲台边上还留着一个位置。<span id="classSub">上海市华林中学 初一二班 · 星火中队</span></p>
+    </div>
+    <a class="board-back" href="../daily/">← 回到日报</a>
+  </header>
+
+  <!-- 座位表 -->
+  <section class="panel panel--seat" aria-labelledby="seatTitle">
+    <div class="panel-head">
+      <h2 id="seatTitle">座位表</h2>
+      <span class="panel-note" id="seatNote">面朝讲台 · 六组六排</span>
+    </div>
+
+    <div class="seat-stage">
+      <div class="podium"><span>讲　台</span></div>
+      <div class="vip" id="vipSeat"></div>
+    </div>
+
+    <div class="seat-grid" id="seatGrid"></div>
+
+    <div class="seat-legend" id="seatLegend"></div>
+  </section>
+
+  <!-- 班委 / 课代表 -->
+  <div class="class-grid">
+    <section class="panel" aria-labelledby="cmTitle">
+      <div class="panel-head">
+        <h2 id="cmTitle">班委</h2>
+        <span class="panel-note">十三人 · 含本学期变动</span>
+      </div>
+      <table class="roster">
+        <thead>
+          <tr><th>职务</th><th>现任</th><th class="roster-note">变动</th></tr>
+        </thead>
+        <tbody id="committeeBody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="repTitle">
+      <div class="panel-head">
+        <h2 id="repTitle">课代表</h2>
+        <span class="panel-note">本学期未调整</span>
+      </div>
+      <div class="rep-list" id="repList"></div>
+    </section>
+  </div>
+
+  <p class="class-tip">名单里现在是编号，换成人名只需改 <code>data/class.json</code>：<code>students</code> 里改名字，<code>g</code> 是组、<code>r</code> 是排，<code>vip</code> 是讲台边那个位置。空着的三个座位不写就行。</p>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-mark">六七日报</div>
+    <p>上海市华林中学 初一二班 · 星火中队</p>
+    <p class="foot-links"><a href="../daily/">回到日报</a><a href="../calendar/">日历</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
+  </div>
+</footer>
+
+<script src="../assets/class.js"></script>
+</body>
+</html>

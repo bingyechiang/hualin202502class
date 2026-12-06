@@ -14,7 +14,10 @@
     holidays: {},      // 'YYYY-MM-DD' -> { name, isOffDay }
     events: {},        // 'YYYY-MM-DD' -> [name]
     loadedYears: {},
-    today: new Date()
+    today: new Date(),
+    termStart: null,   // 校历第一周的周一
+    termEnd: null,     // 学期最后一天
+    selDate: null      // 点开的那一天
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -46,7 +49,7 @@
 
     var cached = null;
     try { cached = JSON.parse(sessionStorage.getItem('hl_hol_' + year) || 'null'); } catch (e) { cached = null; }
-    if (cached) { mergeHolidays(cached); return Promise.resolve(); }
+    if (cached) { mergeHolidays(cached); if (state.year === year) renderCalendar(); return Promise.resolve(); }
 
     return fetch(HOLIDAY_API + year + '.json')
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -54,6 +57,7 @@
         var days = (data && data.days) || [];
         try { sessionStorage.setItem('hl_hol_' + year, JSON.stringify(days)); } catch (e) {}
         mergeHolidays(days);
+        if (state.year === year) renderCalendar();
       })
       .catch(function () {
         var src = $('#calSource');
@@ -69,12 +73,43 @@
 
   /* ---------------- 日历 ---------------- */
 
+  // 校历周次：从开学那一周的周一起算，节假日不跳周
+  function termWeek(date) {
+    if (!state.termStart) return null;
+    var a = new Date(state.termStart.getFullYear(), state.termStart.getMonth(), state.termStart.getDate());
+    var b = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    if (state.termEnd && b > state.termEnd) return null;
+    var n = Math.floor(Math.round((b - a) / 86400000) / 7) + 1;
+    return n > 0 ? n : 0;
+  }
+
+  function showDetail(dk) {
+    var box = $('#calDetail');
+    if (!box) return;
+    var d = new Date(dk + 'T00:00:00');
+    var hol = state.holidays[dk];
+    var evs = state.events[dk] || [];
+    var wn = termWeek(d);
+    var items = '';
+
+    if (hol) {
+      items += '<li class="has-tag"><span class="cal-detail-tag ' + (hol.isOffDay ? 'is-off' : 'is-work') + '">' +
+        (hol.isOffDay ? '休' : '班') + '</span>' + esc(hol.name) + '</li>';
+    }
+    evs.forEach(function (e) { items += '<li>' + esc(e) + '</li>'; });
+
+    box.innerHTML =
+      '<div class="cal-detail-head"><b>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日</b>' +
+      '<span>' + WEEK[d.getDay()] + (wn ? ' · 校历第 ' + wn + ' 周' : '') + '</span></div>' +
+      (items ? '<ul>' + items + '</ul>' : '<p>这天没有安排。</p>');
+    box.hidden = false;
+  }
+
   function renderCalendar() {
     var y = state.year, m = state.month;
     var first = new Date(y, m, 1);
     var startOffset = (first.getDay() + 6) % 7;      // 周一为 0
     var total = new Date(y, m + 1, 0).getDate();
-    var prevTotal = new Date(y, m, 0).getDate();
     var todayKey = key(state.today);
 
     $('#calLabel').textContent = y + ' 年 ' + (m + 1) + ' 月';
@@ -82,36 +117,60 @@
     var cells = [];
     var i;
 
-    for (i = startOffset - 1; i >= 0; i--) {
-      cells.push('<div class="cal-cell is-out"><span class="cal-d">' + (prevTotal - i) + '</span></div>');
+    for (i = startOffset; i > 0; i--) {
+      cells.push({ d: new Date(y, m, 1 - i), out: true });
     }
     for (i = 1; i <= total; i++) {
-      var dk = y + '-' + pad(m + 1) + '-' + pad(i);
-      var hol = state.holidays[dk];
-      var evs = state.events[dk] || [];
-      var cls = 'cal-cell';
-      if (dk === todayKey) cls += ' is-today';
-      if (new Date(y, m, i).getDay() === 0 || new Date(y, m, i).getDay() === 6) cls += ' is-weekend';
-      if (hol && hol.isOffDay) cls += ' is-holiday';
-      if (evs.length) cls += ' has-event';
-
-      cells.push(
-        '<div class="' + cls + '">' +
-          '<span class="cal-d">' + i + '</span>' +
-          (hol ? '<span class="cal-tag ' + (hol.isOffDay ? 'is-off' : 'is-work') + '">' +
-            (hol.isOffDay ? '休' : '班') + '</span>' : '') +
-          (hol && hol.isOffDay ? '<span class="cal-fest">' + esc(hol.name) + '</span>' : '') +
-          (evs.length ? '<span class="cal-ev">' + esc(evs[0]) + '</span>' : '') +
-        '</div>'
-      );
+      cells.push({ d: new Date(y, m, i), out: false });
     }
-
     var tail = (7 - ((startOffset + total) % 7)) % 7;
     for (i = 1; i <= tail; i++) {
-      cells.push('<div class="cal-cell is-out"><span class="cal-d">' + i + '</span></div>');
+      cells.push({ d: new Date(y, m + 1, i), out: true });
     }
 
-    $('#calGrid').innerHTML = cells.join('');
+    var html = '';
+    for (var r = 0; r < cells.length; r += 7) {
+      var row = cells.slice(r, r + 7);
+      var wn = termWeek(row[0].d);
+      var isNow = row.some(function (c) { return key(c.d) === todayKey; });
+
+      html += '<div class="cal-wk' + (isNow ? ' is-now' : '') + '">' +
+        (wn ? '<i>第</i><b>' + wn + '</b><i>周</i>' : '') + '</div>';
+
+      row.forEach(function (c) {
+        var dk = key(c.d);
+        var day = c.d.getDate();
+
+        if (c.out) {
+          html += '<div class="cal-cell is-out"><span class="cal-d">' + day + '</span></div>';
+          return;
+        }
+
+        var hol = state.holidays[dk];
+        var evs = state.events[dk] || [];
+        var cls = 'cal-cell';
+        if (dk === todayKey) cls += ' is-today';
+        if (c.d.getDay() === 0 || c.d.getDay() === 6) cls += ' is-weekend';
+        if (hol && hol.isOffDay) cls += ' is-holiday';
+        if (evs.length) cls += ' has-event';
+        if (dk === state.selDate) cls += ' is-sel';
+
+        var lbl = (c.d.getMonth() + 1) + '月' + day + '日 ' + WEEK[c.d.getDay()];
+        if (evs.length) lbl += '，' + evs.join('、');
+
+        html +=
+          '<button type="button" class="' + cls + '" data-date="' + dk + '" aria-label="' + esc(lbl) + '">' +
+            '<span class="cal-d">' + day + '</span>' +
+            (hol ? '<span class="cal-tag ' + (hol.isOffDay ? 'is-off' : 'is-work') + '">' +
+              (hol.isOffDay ? '休' : '班') + '</span>' : '') +
+            (hol && hol.isOffDay ? '<span class="cal-fest">' + esc(hol.name) + '</span>' : '') +
+            (evs.length ? '<span class="cal-ev">' + esc(evs[0]) + '</span>' : '') +
+          '</button>';
+      });
+    }
+
+    $('#calGrid').innerHTML = html;
+    if (state.selDate) showDetail(state.selDate);
     loadHolidays(y);
   }
 
@@ -137,7 +196,12 @@
           if (s === '自习') k += ' is-free';
           if (s === '班会') k += ' is-meet';
           if (c === todayIdx) k += ' is-today';
-          return '<td class="' + k + '">' + esc(s) + '</td>';
+          // 「体育(足球)」这类：括号里的说明另起一行，窄屏也不会从中间断开
+          var label = s, sub = '';
+          var mm = /^(.+?)([（(].+[）)])$/.exec(s);
+          if (mm) { label = mm[1]; sub = mm[2]; }
+          return '<td class="' + k + '">' + esc(label) +
+            (sub ? '<i class="tt-sub">' + esc(sub) + '</i>' : '') + '</td>';
         }).join('') +
         '</tr>';
     }).join('');
@@ -198,6 +262,14 @@
       if (board.school) {
         $('#boardSub').textContent = board.school + ' ' + board.class + ' · ' + board.squad;
       }
+      if (board.termStart) {
+        var ts = new Date(board.termStart + 'T00:00:00');
+        if (!isNaN(ts.getTime())) state.termStart = ts;
+      }
+      if (board.termEnd) {
+        var te = new Date(board.termEnd + 'T00:00:00');
+        if (!isNaN(te.getTime())) state.termEnd = te;
+      }
       renderTimetable();
       paintCountdowns();
       renderCalendar();
@@ -205,16 +277,32 @@
       $('#calGrid').innerHTML = '<p class="cal-error">读不到 data/board.json。</p>';
     });
 
-    $('#calPrev').addEventListener('click', function () {
-      state.month--;
+    function goMonth(delta) {
+      state.month += delta;
       if (state.month < 0) { state.month = 11; state.year--; }
-      renderCalendar();
-    });
-    $('#calNext').addEventListener('click', function () {
-      state.month++;
       if (state.month > 11) { state.month = 0; state.year++; }
+      state.selDate = null;
+      var box = $('#calDetail');
+      if (box) box.hidden = true;
       renderCalendar();
-    });
+    }
+
+    $('#calPrev').addEventListener('click', function () { goMonth(-1); });
+    $('#calNext').addEventListener('click', function () { goMonth(1); });
+
+    var grid = $('#calGrid');
+    if (grid) {
+      grid.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button.cal-cell') : null;
+        if (!b) return;
+        var dk = b.getAttribute('data-date');
+        state.selDate = dk;
+        var prev = grid.querySelector('.cal-cell.is-sel');
+        if (prev) prev.classList.remove('is-sel');
+        b.classList.add('is-sel');
+        showDetail(dk);
+      });
+    }
   }
 
   boot();

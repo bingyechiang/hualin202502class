@@ -14,6 +14,8 @@
   --rule-soft:#ddd5c3;
   --red:#a8281e;
   --red-2:#7c1a13;
+  --boy:#2f4f74;
+  --girl:#9c3550;
 
   --serif:"Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
   --sans:"Noto Sans CJK SC","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -21,6 +23,7 @@
 
   --wrap:1240px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --wkcol:30px;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -633,21 +636,43 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .cal-nav button:hover{background:var(--ink);color:var(--paper-hi);border-color:var(--ink)}
 .cal-label{font-family:var(--sans);font-size:12px;letter-spacing:.06em;color:var(--ink-2);min-width:88px;text-align:center}
 
-.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin-bottom:1px}
+.cal-week{
+  display:grid;grid-template-columns:var(--wkcol) repeat(7,minmax(0,1fr));
+  gap:1px;margin-bottom:1px;
+}
 .cal-week span{
   font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);
   text-align:center;padding:5px 0;background:var(--paper-2);
 }
 .cal-week .wk{color:var(--red)}
+.cal-week .wk-corner{
+  font-size:9px;letter-spacing:0;color:var(--ink-3);background:var(--paper-2);
+  display:grid;place-items:center;padding:0;
+}
 
 .cal-grid{
-  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
+  display:grid;grid-template-columns:var(--wkcol) repeat(7,minmax(0,1fr));gap:1px;
   background:var(--rule-soft);border:1px solid var(--rule-soft);
 }
+/* 校历周次列 */
+.cal-wk{
+  background:var(--paper-2);color:var(--ink-3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:9px;line-height:1.1;letter-spacing:.04em;
+  padding:2px 0;text-align:center;
+}
+.cal-wk b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-2);letter-spacing:0}
+.cal-wk.is-now{background:var(--ink);color:var(--paper-2)}
+.cal-wk.is-now b{color:var(--paper-hi)}
 .cal-cell{
   min-width:0;overflow:hidden;background:var(--paper-hi);min-height:74px;padding:5px 6px 6px;
   position:relative;display:flex;flex-direction:column;gap:2px;
+  width:100%;font:inherit;color:inherit;text-align:left;border:0;
 }
+button.cal-cell{cursor:pointer;transition:background .18s}
+button.cal-cell:hover{background:#f7f2e6}
+.cal-cell.is-sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal-cell.is-sel.is-today{box-shadow:inset 0 0 0 2px var(--red)}
 .cal-d{font-family:var(--serif);font-size:15px;line-height:1.2;color:var(--ink)}
 .cal-cell.is-out{background:var(--paper);opacity:.42}
 .cal-cell.is-weekend .cal-d{color:var(--ink-3)}
@@ -679,18 +704,42 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .cal-source{margin-left:auto;opacity:.7}
 .cal-error{padding:24px 0;font-family:var(--sans);font-size:12px;color:var(--ink-3)}
 
+/* 点开某一天 */
+.cal-hint{color:var(--ink-3)}
+.cal-detail{
+  margin-top:12px;border:1px solid var(--rule);border-left:3px solid var(--red);
+  background:var(--paper);padding:12px 14px;
+}
+.cal-detail-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cal-detail-head b{font-family:var(--serif);font-size:15px;letter-spacing:.02em}
+.cal-detail-head span{font-family:var(--sans);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+.cal-detail ul{list-style:none;margin:0;padding:0}
+.cal-detail li{
+  font-family:var(--sans);font-size:12px;line-height:1.9;color:var(--ink-2);
+  padding-left:11px;position:relative;
+}
+.cal-detail li::before{content:"";position:absolute;left:0;top:.82em;width:4px;height:4px;background:var(--red)}
+.cal-detail li.has-tag::before{display:none}
+.cal-detail p{font-family:var(--sans);font-size:12px;color:var(--ink-3);line-height:1.8}
+.cal-detail .cal-detail-tag{
+  display:inline-block;font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;
+  padding:1px 5px;margin-right:6px;vertical-align:1px;
+}
+.cal-detail .cal-detail-tag.is-off{background:var(--red);color:var(--paper-hi)}
+.cal-detail .cal-detail-tag.is-work{background:var(--ink);color:var(--paper-hi)}
+
 /* 课表 */
 .tt-wrap{overflow-x:auto;min-width:0}
-.tt{border-collapse:collapse;width:100%;min-width:340px}
+.tt{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}
 .tt th,.tt td{border:1px solid var(--rule-soft);text-align:center}
 .tt thead th{
   font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);
   background:var(--paper-2);padding:6px 2px;font-weight:400;
 }
 .tt thead th.is-today{color:var(--red);font-weight:700}
-.tt .tt-corner{width:52px;background:var(--paper-2)}
+.tt .tt-corner{width:44px;background:var(--paper-2)}
 .tt .tt-p{
-  background:var(--paper);padding:5px 4px;width:52px;
+  background:var(--paper);padding:5px 3px;width:44px;
   font-family:var(--sans);font-weight:400;
 }
 .tt .tt-p span{display:block;font-size:9.5px;color:var(--ink-3);letter-spacing:.04em}
@@ -699,6 +748,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .tt td.is-today{background:#fbf4ea}
 .tt td.is-free{color:var(--ink-3);font-size:11.5px}
 .tt td.is-meet{color:var(--red)}
+.tt-sub{display:block;font-style:normal;font-size:.78em;line-height:1.35;color:var(--ink-3);letter-spacing:0}
 .tt-foot{font-family:var(--sans);font-size:10.5px;color:var(--ink-3);margin-top:10px;line-height:1.7}
 
 /* 倒计时卡片 */
@@ -731,18 +781,37 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
   .board-back{font-size:11px}
   .board-grid{gap:18px;margin-top:20px}
   .panel{padding:14px 14px 16px}
-  .cal-cell{min-height:58px;padding:4px}
-  .cal-d{font-size:13px}
+  :root{--wkcol:24px}
+  .cal-week span{font-size:9.5px;letter-spacing:0;padding:4px 0}
+  .cal-week .wk-corner{font-size:8px}
+  .cal-cell{min-height:46px;padding:3px 4px}
+  .cal-d{font-size:12px}
   .cal-fest{display:none}
   .cal-ev{display:none}
+  .cal-wk{font-size:8px}
+  .cal-wk b{font-size:10px}
   .cal-cell.has-event::after{
-    content:"";position:absolute;left:50%;bottom:6px;margin-left:-2px;
+    content:"";position:absolute;left:50%;bottom:5px;margin-left:-2px;
     width:4px;height:4px;background:var(--red);border-radius:50%;
   }
   .cal-legend{font-size:9.5px;gap:5px 10px}
   .cal-legend .cal-source{display:none}
-  .cd-grid{grid-template-columns:1fr;gap:12px}
-  .cd-num b{font-size:42px}
+  .cal-hint{
+    display:inline-flex;margin-left:auto;color:var(--red);
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;
+  }
+  .cal-detail{padding:10px 12px}
+  .tt thead th{font-size:9.5px;letter-spacing:0}
+  .tt td{font-size:11.5px;padding:7px 1px}
+  .tt .tt-corner,.tt .tt-p{width:38px}
+  .tt .tt-p span{font-size:9px}
+  .tt .tt-p em{font-size:8px}
+  .cd-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .cd-card{padding:12px 12px 13px}
+  .cd-num{margin-top:8px}
+  .cd-num b{font-size:34px}
+  .cd-note{font-size:9.5px;margin-top:7px}
+  .cd-date{font-size:9px}
 }
 
 /* ============================================================
@@ -755,11 +824,11 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .home-sheet{width:100%;display:flex;flex-direction:column;padding-bottom:0;
   min-height:min(600px,calc(100vh - 200px))}
 .entries{
-  display:grid;grid-template-columns:1fr 1fr;flex:1;
+  display:grid;grid-template-columns:repeat(3,1fr);flex:1;
   margin-top:24px;border-top:1px solid var(--rule);
 }
 .entry{
-  display:flex;flex-direction:column;padding:26px 32px 24px;border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;padding:26px 26px 24px;border-right:1px solid var(--rule);
   position:relative;transition:background .35s var(--ease);
 }
 .entry:last-child{border-right:0}
@@ -767,7 +836,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .entry-no{font-family:var(--serif);font-size:11px;color:var(--red);letter-spacing:.3em}
 .entry-k{
   display:block;font-family:var(--serif);font-weight:900;
-  font-size:clamp(32px,3.6vw,48px);letter-spacing:.12em;line-height:1.12;margin-top:10px;
+  font-size:clamp(28px,3.1vw,40px);letter-spacing:.12em;line-height:1.12;margin-top:10px;
   transition:color .25s;
 }
 .entry-d{display:block;font-size:13.5px;line-height:1.95;color:var(--ink-2);margin-top:10px;max-width:24em}
@@ -989,4 +1058,135 @@ pre.code{
   .spec-row > p.eg{font-size:13px}
   .try{flex-direction:column;align-items:flex-start;gap:14px;padding:18px}
   .try-go{align-self:flex-end;margin-left:0}
+}
+
+/* ============================================================
+   同学：座位表 · 班委 · 课代表
+   ============================================================ */
+.class-page .board-head p span{display:block;margin-top:4px;opacity:.8}
+
+.panel--seat{margin-top:26px}
+
+.seat-stage{display:flex;gap:10px;align-items:stretch;margin:0 0 10px calc(26px + 5px)}
+.podium{
+  flex:1;min-width:0;min-height:48px;display:grid;place-items:center;
+  background:var(--paper-2);border:1px solid var(--rule);
+  font-family:var(--serif);font-size:13px;letter-spacing:.7em;text-indent:.7em;color:var(--ink-2);
+}
+.vip{
+  flex:0 0 88px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;border:1px dashed var(--rule);background:var(--paper);
+  padding:4px;
+}
+.vip-k{font-family:var(--sans);font-size:8.5px;letter-spacing:.24em;color:var(--red);line-height:1.2}
+.vip-n{font-family:var(--mono);font-size:13px;line-height:1.2}
+.vip-n.is-empty{color:var(--rule)}
+
+.seat-grid{
+  display:grid;grid-template-columns:26px repeat(6,minmax(0,1fr));
+  gap:5px;
+}
+.seat-h{
+  font-family:var(--sans);font-size:10px;letter-spacing:.08em;color:var(--ink-3);
+  text-align:center;padding-bottom:1px;
+}
+.seat-r{
+  display:grid;place-items:center;
+  font-family:var(--sans);font-size:9px;letter-spacing:.02em;color:var(--ink-3);
+  writing-mode:vertical-rl;
+}
+.seat{
+  position:relative;min-height:54px;min-width:0;
+  display:grid;place-items:center;
+  border:1px solid var(--rule);background:var(--paper-hi);
+  font-family:var(--mono);font-size:13px;letter-spacing:.02em;
+}
+/* 桌沿 */
+.seat::after{
+  content:"";position:absolute;left:5px;right:5px;bottom:6px;height:1px;
+  background:currentColor;opacity:.16;
+}
+.seat.is-m{color:var(--boy)}
+.seat.is-f{color:var(--girl)}
+.seat.is-empty{border-style:dashed;background:transparent;border-color:var(--rule-soft)}
+.seat.is-empty::after{display:none}
+
+.seat-legend{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:12px;
+  font-family:var(--sans);font-size:10.5px;color:var(--ink-3);
+}
+.seat-legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:9px;height:9px;display:inline-block;border:1px solid currentColor}
+.sw.is-m{color:var(--boy);background:var(--boy)}
+.sw.is-f{color:var(--girl);background:var(--girl)}
+.sw.is-empty{color:var(--rule);background:transparent;border-style:dashed}
+.seat-count{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:0}
+
+.class-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:24px;align-items:start}
+
+/* 班委 */
+.roster{width:100%;border-collapse:collapse}
+.roster thead th{
+  font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:.16em;color:var(--ink-3);
+  text-align:left;padding:0 0 7px;border-bottom:1px solid var(--ink);
+}
+.roster thead th:first-child{width:92px}
+.roster thead th:nth-child(2){width:60px}
+.roster thead th.roster-note{text-align:right}
+.roster td{
+  padding:7px 0;border-bottom:1px dotted var(--rule);
+  font-size:13px;line-height:1.5;vertical-align:baseline;
+}
+.roster tr:last-child td{border-bottom:0}
+.roster-role{color:var(--ink-2);letter-spacing:.04em;white-space:nowrap}
+.roster-name{font-family:var(--mono);font-size:12.5px}
+.roster-name.is-m{color:var(--boy)}
+.roster-name.is-f{color:var(--girl)}
+.roster td.roster-note{
+  text-align:right;font-family:var(--sans);font-size:10.5px;color:var(--red);
+  letter-spacing:.02em;line-height:1.6;
+}
+.roster td.roster-note .is-same{color:var(--ink-3);opacity:.55}
+
+/* 课代表 */
+.rep-list{display:flex;flex-direction:column}
+.rep{
+  display:flex;align-items:baseline;gap:6px;
+  padding:7px 0;border-bottom:1px dotted var(--rule);
+  font-size:13px;line-height:1.5;
+}
+.rep:last-child{border-bottom:0}
+.rep-k{color:var(--ink-2);letter-spacing:.04em;white-space:nowrap}
+.rep-dots{flex:1;height:1px;min-width:12px;border-bottom:1px dotted var(--rule);align-self:flex-end;margin-bottom:5px}
+.rep-v{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.rep-v.is-m{color:var(--boy)}
+.rep-v.is-f{color:var(--girl)}
+
+.class-tip{
+  margin-top:22px;font-family:var(--sans);font-size:11.5px;line-height:1.9;color:var(--ink-3);
+  max-width:52em;
+}
+.class-tip code{font-size:10.5px}
+
+@media (max-width:1024px){
+  .class-grid{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:760px){
+  .panel--seat{margin-top:18px}
+  .seat-stage{gap:7px;margin-left:calc(18px + 4px)}
+  .podium{min-height:40px;font-size:11px;letter-spacing:.5em;text-indent:.5em}
+  .vip{flex:0 0 66px;min-height:40px}
+  .vip-n{font-size:11px}
+  .seat-grid{grid-template-columns:18px repeat(6,minmax(0,1fr));gap:4px}
+  .seat{min-height:40px;font-size:11px}
+  .seat::after{left:3px;right:3px;bottom:5px}
+  .seat-h{font-size:8.5px;letter-spacing:0}
+  .seat-r{font-size:8px}
+  .seat-legend{font-size:9.5px;gap:5px 12px}
+  .seat-count{display:none}
+  .class-grid{margin-top:18px}
+  .roster thead th:first-child{width:80px}
+  .roster td{font-size:12.5px;padding:6px 0}
+  .roster td.roster-note{font-size:9.5px}
+  .rep{font-size:12.5px;padding:6px 0}
 }

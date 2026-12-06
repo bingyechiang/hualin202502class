@@ -18,6 +18,7 @@
     <nav class="nav">
       <a href="../daily/">日报</a>
       <a href="./" class="is-on">日历</a>
+      <a href="../class/">同学</a>
     </nav>
     <div class="topbar-meta" id="topbarMeta"></div>
   </div>
@@ -27,7 +28,7 @@
   <header class="board-head">
     <div>
       <h1>班级日历</h1>
-      <p>本月日历、每周课表，和离期末还有多少天。<span id="boardSub">上海市华林中学 初一二班 · 星火中队</span></p>
+      <p>本月日历、每周课表，和离期末还有多少天。左边一列是校历周次，点某一天看当天安排。<span id="boardSub">上海市华林中学 初一二班 · 星火中队</span></p>
     </div>
     <a class="board-back" href="../daily/">← 回到日报</a>
   </header>
@@ -44,14 +45,16 @@
         </div>
       </div>
       <div class="cal-week" aria-hidden="true">
-        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="wk">六</span><span class="wk">日</span>
+        <span class="wk-corner">周</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="wk">六</span><span class="wk">日</span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-detail" id="calDetail" hidden></div>
       <div class="cal-legend">
         <span><i class="dot dot--today"></i>今天</span>
         <span><i class="dot dot--off"></i>节假日</span>
         <span><i class="dot dot--work"></i>调休上课</span>
         <span><i class="dot dot--event"></i>班级事项</span>
+        <span class="cal-hint">点日期看当天安排</span>
         <span class="cal-source" id="calSource">节假日数据：holiday-cn</span>
       </div>
     </section>
@@ -88,7 +91,7 @@
   <div class="foot-in">
     <div class="foot-mark">六七日报</div>
     <p>上海市华林中学 初一二班 · 星火中队</p>
-    <p class="foot-links"><a href="../daily/">回到日报</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
+    <p class="foot-links"><a href="../daily/">回到日报</a><a href="../class/">同学</a><a href="https://github.com/bingyechiang/hualin202502class" target="_blank" rel="noopener">仓库</a></p>
   </div>
 </footer>
 

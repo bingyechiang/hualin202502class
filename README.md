@@ -1,10 +1,11 @@
 # 六七日报
 
-上海市华林中学初一二班（星火中队）的班级日报。全部版面由 CSS 排印，没有图片素材。
+上海市华林中学初一二班（星火中队）的班级日报。
 
-- `/`　封面：报头、两个入口
+- `/`　封面：报头、三个入口
 - `/daily/`　日报：今日头版 + 往期存档 + 投稿指南
-- `/calendar/`　日历：本月日历、课表、倒计时
+- `/calendar/`　日历：本月日历（含校历周次）、课表、倒计时
+- `/class/`　同学：座位表、班委、课代表
 - `/preview/`　排版预览：左边写稿，右边看版（草稿只存在本机）
 
 ## 结构
@@ -13,14 +14,17 @@
 index.html              封面
 daily/index.html        日报（头版 + 往期）
 calendar/index.html     日历（日历 / 课表 / 倒计时）
+class/index.html        同学（座位表 / 班委 / 课代表）
 preview/index.html      排版预览（只写稿，不上传）
 assets/style.css        全部版式
 assets/app.js           读目录、解析稿子、排成报纸
-assets/board.js         日历与课表
+assets/board.js         日历、课表、倒计时
+assets/class.js         座位表与名单
 assets/cover.js         封面上的期数与天数
 assets/compose.css      排版预览的版式
 assets/compose.js       排版预览：实时渲染、保存、发送
-data/board.json         倒计时、课表、班级事项
+data/board.json         倒计时、课表、班级事项、开学日
+data/class.json         座位表、班委、课代表
 papers/YYYY-MM-DD.txt   一天的稿子（一天一个文件）
 papers/index.json       目录缓存，由脚本生成
 scripts/build-index.mjs 扫描 papers/*.txt 重新生成目录
@@ -64,6 +68,10 @@ node scripts/build-index.mjs
 == 简讯 ==
 * 标题｜内容
 ```
+
+## 改名单
+
+`data/class.json` 里 `students` 每条一个人：`name` 是名字，`gender` 取 `m` / `f`（决定名字颜色），`g` 是第几组、`r` 是第几排，`vip` 是讲台边那个位置。座位空着就不写，图上会留白。`committee` 是班委（`note` 填变动，空着显示「未变动」），`reps` 是课代表。
 
 ## 排版预览
 
