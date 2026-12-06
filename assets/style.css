@@ -1067,20 +1067,24 @@ pre.code{
 
 .panel--seat{margin-top:26px}
 
-.seat-stage{display:flex;gap:10px;align-items:stretch;margin:0 0 10px calc(26px + 5px)}
+.seat-stage{display:flex;margin:0 0 10px calc(26px + 5px)}
 .podium{
   flex:1;min-width:0;min-height:48px;display:grid;place-items:center;
   background:var(--paper-2);border:1px solid var(--rule);
   font-family:var(--serif);font-size:13px;letter-spacing:.7em;text-indent:.7em;color:var(--ink-2);
 }
-.vip{
-  flex:0 0 88px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:1px;border:1px dashed var(--rule);background:var(--paper);
-  padding:4px;
+
+
+/* 讲台正前方：跨两格，桌子还是一张 */
+.seat--vip{
+  justify-self:center;width:calc(50% - 3px);min-height:44px;
+  border-style:dashed;border-color:var(--rule);background:var(--paper);
 }
-.vip-k{font-family:var(--sans);font-size:8.5px;letter-spacing:.24em;color:var(--red);line-height:1.2}
-.vip-n{font-family:var(--mono);font-size:13px;line-height:1.2}
-.vip-n.is-empty{color:var(--rule)}
+.seat--vip::after{left:4px;right:4px}
+.seat-star{
+  position:absolute;top:1px;right:4px;font-style:normal;
+  font-size:8px;line-height:1;color:var(--red);opacity:.75;
+}
 
 .seat-grid{
   display:grid;grid-template-columns:26px repeat(6,minmax(0,1fr));
@@ -1122,16 +1126,16 @@ pre.code{
 .sw.is-empty{color:var(--rule);background:transparent;border-style:dashed}
 .seat-count{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:0}
 
-.class-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:24px;align-items:start}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;align-items:start}
 
 /* 班委 */
-.roster{width:100%;border-collapse:collapse}
+.roster{width:100%;border-collapse:collapse;table-layout:fixed}
 .roster thead th{
   font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:.16em;color:var(--ink-3);
   text-align:left;padding:0 0 7px;border-bottom:1px solid var(--ink);
 }
 .roster thead th:first-child{width:92px}
-.roster thead th:nth-child(2){width:60px}
+.roster thead th:nth-child(2){width:66px}
 .roster thead th.roster-note{text-align:right}
 .roster td{
   padding:7px 0;border-bottom:1px dotted var(--rule);
@@ -1162,21 +1166,16 @@ pre.code{
 .rep-v.is-m{color:var(--boy)}
 .rep-v.is-f{color:var(--girl)}
 
-.class-tip{
-  margin-top:22px;font-family:var(--sans);font-size:11.5px;line-height:1.9;color:var(--ink-3);
-  max-width:52em;
-}
-.class-tip code{font-size:10.5px}
+.seat-vip-key{color:var(--red);letter-spacing:.02em}
 
 @media (max-width:1024px){
   .class-grid{grid-template-columns:1fr;gap:18px}
 }
 @media (max-width:760px){
   .panel--seat{margin-top:18px}
-  .seat-stage{gap:7px;margin-left:calc(18px + 4px)}
+  .seat-stage{margin-left:calc(18px + 4px)}
   .podium{min-height:40px;font-size:11px;letter-spacing:.5em;text-indent:.5em}
-  .vip{flex:0 0 66px;min-height:40px}
-  .vip-n{font-size:11px}
+  .seat--vip{width:calc(50% - 3px);min-height:34px}
   .seat-grid{grid-template-columns:18px repeat(6,minmax(0,1fr));gap:4px}
   .seat{min-height:40px;font-size:11px}
   .seat::after{left:3px;right:3px;bottom:5px}
@@ -1186,6 +1185,7 @@ pre.code{
   .seat-count{display:none}
   .class-grid{margin-top:18px}
   .roster thead th:first-child{width:80px}
+  .roster thead th:nth-child(2){width:58px}
   .roster td{font-size:12.5px;padding:6px 0}
   .roster td.roster-note{font-size:9.5px}
   .rep{font-size:12.5px;padding:6px 0}

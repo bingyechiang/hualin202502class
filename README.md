@@ -73,7 +73,9 @@ node scripts/build-index.mjs
 
 ## 改名单
 
-`data/class.json` 里 `students` 每条一个人：`name` 是名字，`gender` 取 `m` / `f`（决定名字颜色），`g` 是第几组、`r` 是第几排，`vip` 是讲台边那个位置。座位空着就不写，图上会留白。`committee` 是班委（`note` 填变动，空着显示「未变动」），`reps` 是课代表。
+`data/class.json` 里 `students` 每条一个人：`name` 是名字，`gender` 取 `m` / `f`（决定名字颜色），`g` 是第几组、`r` 是第几排。座位空着就不写，图上会留白（现在只有六组六排是空的）。
+
+`"vip": true` 那一条要同时写 `g` / `r`（现在是 `g: 3, r: 1`），表示讲台正前方、跨三组四组的那张桌子。它占掉的三组四组第一排不要再放人，这两组从第二排开始坐。`committee` 是班委（`note` 填变动，空着显示「未变动」），`reps` 是课代表。
 
 ## 排版预览
 

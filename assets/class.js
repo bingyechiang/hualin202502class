@@ -42,7 +42,19 @@
 
     for (var r = 1; r <= rows; r++) {
       html += '<div class="seat-r">' + '一二三四五六七八'[r - 1] + '排</div>';
+      var skip = 0;
       for (var c = 1; c <= groups; c++) {
+        if (skip === c) continue;
+
+        // 讲台正前方那个位置：横跨两组，桌子本身还是一张
+        if (vip && vip.r === r && vip.g === c) {
+          html += '<div class="seat seat--vip" style="grid-column:span 2" title="讲台正前方">' +
+            '<span class="seat-no ' + (G[vip.gender] || '') + '">' + esc(vip.name) + '</span>' +
+            '<i class="seat-star" aria-hidden="true">★</i></div>';
+          skip = c + 1;
+          continue;
+        }
+
         var s = at[c + '-' + r];
         if (!s) {
           html += '<div class="seat is-empty" aria-label="空位"></div>';
@@ -54,19 +66,12 @@
     }
     $('#seatGrid').innerHTML = html;
 
-    if (vip) {
-      $('#vipSeat').innerHTML =
-        '<span class="vip-k">VIP</span>' +
-        '<span class="vip-n ' + (G[vip.gender] || '') + '">' + esc(vip.name) + '</span>';
-    } else {
-      $('#vipSeat').innerHTML = '<span class="vip-k">VIP</span><span class="vip-n is-empty">／</span>';
-    }
-
-    var empty = groups * rows - (students.length - (vip ? 1 : 0));
+    var empty = groups * rows - 2 - (students.length - 1);
     $('#seatLegend').innerHTML =
       '<span><i class="sw is-m"></i>男生 ' + boys + '</span>' +
       '<span><i class="sw is-f"></i>女生 ' + girls + '</span>' +
       '<span><i class="sw is-empty"></i>空位 ' + empty + '</span>' +
+      '<span class="seat-vip-key">★ 讲台前</span>' +
       '<span class="seat-count">共 ' + students.length + ' 人</span>';
   }
 
