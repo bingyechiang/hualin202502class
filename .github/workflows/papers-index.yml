@@ -1,0 +1,39 @@
+name: 重建报纸目录
+
+# papers/ 里增删改任何文件，都自动重排 index.json，
+# 免得在网页上删了一期、目录里还挂着这一期。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'papers/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 扫描 papers/*.txt
+        run: node scripts/build-index.mjs
+
+      - name: 有变化就提交
+        run: |
+          if git diff --quiet -- papers/index.json; then
+            echo "目录没有变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add papers/index.json
+          git commit -m "自动更新 papers/index.json"
+          git push

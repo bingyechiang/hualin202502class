@@ -36,7 +36,11 @@ scripts/build-index.mjs 扫描 papers/*.txt 重新生成目录
 
 在 `papers/` 放一个 `2026-12-08.txt`，推送即可。不用改导航栏，也不用改代码：日报页会读仓库目录，发现新文件自动上架。
 
-想让缓存也同步，跑一次：
+`papers/index.json` 不用手动改：只要 `papers/` 里有增删改，GitHub Actions 会自动跑一遍 `scripts/build-index.mjs` 并提交更新（`.github/workflows/papers-index.yml`）。网页上删稿、改名也算，目录会跟着变。
+
+日报页打开时还会逐条确认文件真的在，目录里残留的旧条目会被跳过、不显示卡片，所以不用担心删了稿还挂在列表上。
+
+想在本地手动生成，跑一次：
 
 ```bash
 node scripts/build-index.mjs

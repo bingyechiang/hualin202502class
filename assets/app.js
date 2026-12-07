@@ -8,7 +8,7 @@
   var INDEX_URL = '../papers/index.json';
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-  var state = { issues: [], filter: 'all', current: null, board: null };
+  var state = { issues: [], filter: 'all', current: null, board: null, heroToken: 0 };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -370,6 +370,37 @@
 
   /* ---------------- 目录 ---------------- */
 
+  /* 索引可能过期：文件在 GitHub 网页上被删掉或改名后，index.json 还留着旧条目。
+     逐条确认文件真的在，不在的从列表里去掉，免得卡片点开才报错。 */
+  function pruneMissing() {
+    var list = state.issues.slice();
+    var alive = {};
+    var i = 0;
+
+    function check(issue) {
+      return fetch('../papers/' + issue.file, { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) {
+          // 405 是服务器不支持 HEAD，不能当成文件不存在
+          if (r.ok || r.status === 405) alive[issue.file] = 1;
+        })
+        .catch(function () { alive[issue.file] = 1; });
+    }
+
+    function worker() {
+      if (i >= list.length) return Promise.resolve();
+      var issue = list[i++];
+      return check(issue).then(worker);
+    }
+
+    var runners = [];
+    for (var k = 0; k < 6; k++) runners.push(worker());
+
+    return Promise.all(runners).then(function () {
+      var kept = state.issues.filter(function (it) { return alive[it.file]; });
+      if (kept.length !== state.issues.length) state.issues = kept;
+    });
+  }
+
   function loadIndex() {
     return fetch(INDEX_URL, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -393,10 +424,12 @@
 
       if (!issues.length) { showEmpty(); return; }
 
-      paint();
-      discover();
-
-      if (/^#p=/.test(location.hash)) openByDate(location.hash.slice(3));
+      return pruneMissing().then(function () {
+        if (!state.issues.length) { showEmpty(); return; }
+        paint();
+        discover();
+        if (/^#p=/.test(location.hash)) openByDate(location.hash.slice(3));
+      });
     }).catch(function (err) {
       showEmpty(err);
     });
@@ -486,9 +519,14 @@
   }
 
   function loadHero(issue) {
+    var token = ++state.heroToken;
     fetch('../papers/' + issue.file, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return r.text();
+      })
       .then(function (txt) {
+        if (token !== state.heroToken) return;   // 期间换了新的一期，这次结果作废
         var paper = parsePaper(txt);
         var host = $('#hero');
         host.innerHTML = '<article class="sheet">' + renderSheet(paper, issue) + '</article>';
@@ -500,11 +538,23 @@
         $('#heroHint').textContent = '本期 ' + chars.toLocaleString('zh-CN') + ' 字' +
           (n ? ' · ' + n + ' 条简讯' : '') + ' · ' + dateParts(issue.date).week;
       })
-      .catch(function () {
+      .catch(function (err) {
+        if (token !== state.heroToken) return;
+        if (err && err.status === 404) { dropIssue(issue); return; }
         $('#hero').innerHTML = '<div class="sheet" style="padding:48px 32px;text-align:center">' +
           '<p style="font-family:var(--sans);font-size:14px;color:var(--ink-3)">这一期的文件读取失败：<code>papers/' + esc(issue.file) + '</code></p></div>';
         $('#heroHint').textContent = '读取失败。';
       });
+  }
+
+  /* 文件已经不在了：从列表里摘掉，接着显示下一条 */
+  function dropIssue(issue) {
+    state.issues = state.issues.filter(function (x) { return x !== issue; });
+    renderArchive();
+    if (!state.issues.length) { showEmpty(); return; }
+    var latest = state.issues[0];
+    $('#topbarMeta').textContent = '第 ' + (latest.issue || '—') + ' 期 · ' + dateParts(latest.date).dot;
+    loadHero(latest);
   }
 
   /* ---------------- 存档 ---------------- */
@@ -563,7 +613,10 @@
 
     var cached = state.papers && state.papers[date];
     var get = cached ? Promise.resolve(cached) : fetch('../papers/' + issue.file, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return r.text();
+      })
       .then(function (t) {
         var p = parsePaper(t);
         state.papers = state.papers || {};
@@ -575,7 +628,14 @@
       if (state.current !== issue) return;
       sheet.innerHTML = renderSheet(paper, issue, { reader: true });
       sheet.scrollTop = 0;
-    }).catch(function () {
+    }).catch(function (err) {
+      if (err && err.status === 404) {
+        state.issues = state.issues.filter(function (x) { return x !== issue; });
+        renderArchive();
+        closeReader();
+        if (state.issues.length) loadHero(state.issues[0]); else showEmpty();
+        return;
+      }
       sheet.innerHTML = '<div class="sheet-in"><p style="font-family:var(--sans);font-size:13px">这一期读取失败。</p></div>';
     });
   }
